@@ -251,8 +251,12 @@ def _meta_line(meta: dict) -> str:
     parts = []
     if meta.get("date"):
         parts.append(str(meta["date"]))
-    if meta.get("viability_score") is not None:
+    # A score without a recorded basis was often the old hardcoded 50. Showing
+    # it would repeat fabricated data on a public page (constitution §1).
+    if str(meta.get("viability_basis") or "").strip() == "llm":
         parts.append(f"viability {meta['viability_score']}/100")
+    else:
+        parts.append("viability: not recorded")
     if meta.get("status"):
         parts.append(f"status: {meta['status']}")
     tags = meta.get("tags") or []
@@ -265,7 +269,12 @@ def _listing(entries: list[dict], kind: str, rel: str) -> str:
     rows = []
     for e in entries:
         score = e["meta"].get("viability_score")
-        badge = f'<span class="badge">{score}</span>' if score is not None else ""
+        grounded = str(e["meta"].get("viability_basis") or "").strip() == "llm"
+        badge = (
+            f'<span class="badge">{score}</span>'
+            if grounded and score is not None
+            else '<span class="badge muted">unscored</span>'
+        )
         desc = html.escape((e["meta"].get("description") or e["meta"].get("summary") or "")[:220])
         rows.append(
             f'    <li class="card"><a class="card-link" href="{rel}{e["href"]}">'

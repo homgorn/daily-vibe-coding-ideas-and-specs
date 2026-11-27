@@ -8,7 +8,7 @@ A daily research engine for vibe-coding: every day it fetches 30+ fresh features
 
 ## Current Status (2026-09-27)
 
-**Phase 1 — Pipeline (live, OpenRouter free-tier)**
+**Phase 1 — Pipeline (live, OpenRouter free-tier; DailyVibeSpec rebrand 2026-11-27)**
 
 Done:
 - Full pipeline: `fetch → news → ingest → synthesize → spec → validate → index → site` (8 phases)
@@ -17,6 +17,12 @@ Done:
 - GitHub Pages workflow `.github/workflows/pages.yml`; remote `github.com/homgorn/daily-vibe-coding-ideas-and-specs`
 - **Live LLM via OpenRouter** — `models.provider: openrouter`, free-tier models with automatic fallbacks
 - Per-stage `max_tokens` + time budgets (`models.budget_minutes`) so free-tier queues can't hang a run
+- **Real LLM synthesis** (ADR-010): subject clustering + 1–3 ideas per cluster with grounded viability (`basis`, `rationale`, `scored_at`); unscored ideas are blocked by validation
+- **9 validation agents** (ADR-012), not 5: image/video/post can fail; warnings never block; `score` removed; links check is configurable
+- **Publish Ledger** (`src/engine/publish/ledger.py`): every artifact per channel recorded; idempotent
+- **AEO/SEO site** (research 2026-11-27): 40–80 word answer-first blocks, fact tables, 8 FAQ, 3 JSON-LD types per page, LLM crawlers explicitly allowed in robots.txt
+- **Brand**: DailyVibeSpec; `dailyvibespec.com` free per RDAP. GitHub repo is NOT renamed (would break the Pages URL). Cloudflare Pages: `dailyvibespec.pages.dev`
+- **Knowledge graph**: `db/knowledge.db`, `tools/knowledge_graph.py`, `research/INDEX.md`
 - Incident 2026-09-25: `src/cli.py` was destroyed (newlines stripped), reconstructed and rewritten
 - Incident 2026-09-27: `test_pipeline.py` claimed "offline" but hit the real LLM; now forced to mock + network guard added
 - 5 ADRs in `docs/10-decisions/`
@@ -52,7 +58,7 @@ Next (Phase 1 exit criteria):
 - Idea lifecycle: `new → watching → spec → shipped → dead`; status lives in the artifact frontmatter and DB.
 - Every idea needs frontmatter: `tags`, `related`, `origin: research|user|news|ingest`, `viability_score`.
 - Fingerprint for dedupe: `sha256(source|lower(title)|lower(url).rstrip('/'))` — see `src/engine/fetch/__init__.py:31`.
-- Run tests before committing: `python -m pytest tests/ -q`.
+- Run tests before committing: `python -m pytest tests/ -q` (180 tests).
 
 ## Commands
 
@@ -122,3 +128,15 @@ python -m pytest tests/ -q       # run all tests (79)
 - Skipping tests before commit — CI will fail.
 - Publishing without validation — `validate` must pass before any artifact goes to `publish/`.
 - Writing to `outputs/` — this directory is not used; artifacts go to typed folders (`publish/`, `knowledge/`, `data/`).
+
+
+## Additions 2026-11-27
+
+- **Never let tests write into the repository.** `tests/conftest.py` redirects all module-level output constants to tmp; `tests/test_isolation.py` proves it. ADR-011. `index/` is generated and untracked; rebuild with `python src/cli.py build-index`.
+- **GitHub token is read now.** `fetch_all()` calls `secret("GITHUB_TOKEN")`; without it GitHub yields 8–14 items, with it 91. GitHub `sort` belongs in `&sort=`, not inside `q=`. Source errors surface in `source_errors`, never swallowed by `except: continue`.
+- **Five fetch sources are live**, not two: GitHub, HN, Reddit RSS, npm registry search, RSS blogs. RSS uses a 14-day window and 20 entries per feed; blog feeds are archives, not a daily stream.
+- **Viability is evidence, never a constant.** The old literal `50` was fabricated data and violated constitution §1. `validate.check_viability` blocks `basis: none`.
+- **idempotent dedup**: ideas use `fingerprint(title, sorted source item ids)`, not `source_url`. `idea_sources` stores the many-to-many link; `spec.load_cluster_items()` reads it.
+- **news analysis is real**: structured `insights` JSON per row (migration 5); a failed batch stays `processed=0`.
+- **Do not rename the GitHub repo** — the public Pages URL depends on it. Use the brand name in the description, README and site.
+- Deleting anything still requires explicit owner confirmation, even when it looks like junk.
