@@ -59,6 +59,15 @@
 - Проверка изоляции: после полного прогона тестов `git status` для `index/` и `publish/` чист.
 - Живые замеры fetch: 91 GitHub item, npm 81, ошибки Reddit 429 и битых RSS видны в `source_errors`.
 
+
+### 2026-11-27 (продолжение) — публичная честность и восстановление артефактов
+- Сайт перестал показывать выдуманные `50/100`: оценка отображается только при `viability_basis: llm`, иначе `viability: not recorded` и бейдж `unscored`. 20 артефактов на публичной странице больше не несут неподтверждённое число.
+- Починены 2 отсечённых валидатором артефакта без LLM: `10_f-droid-2-0.md` (литеральные `\n` в заголовках заменены настоящими переводами строк), `11_waymo-...md` (`data source TBD` → «data source not identified in the source materials»). Правки применены и к `data/`, и к `publish/`.
+- `validate --dir publish/en/specs`: **11 passed, 0 failed**. `build-site`: 27 страниц, 11 идей, 11 спеков, 0 битых ссылок.
+- Cloudflare Pages: проект `dailyvibespec`, деплой `a56b6302` из коммита `48b19a8` завершён успешно; URL `https://dailyvibespec.pages.dev`.
+- GitHub: description и 6 topics обновлены под DailyVibeSpec; репозиторий **не переименован** (сохраняем Pages URL).
+- Полный CLI-пайплайн проверен в mock-режиме с изолированными выходами: 8 фаз, ledger=3, dashboard и сайт созданы.
+
 ### Осталось (следующий чанк)
 - Живой `run` с OpenRouter после сброса квоты: перегенерировать 11 старых идей (score 50) и 2 отсечённых спеки.
 - Cloudflare Pages проект + домен `dailyvibespec.com` (нужна покупка домена и юр-проверка trademark).

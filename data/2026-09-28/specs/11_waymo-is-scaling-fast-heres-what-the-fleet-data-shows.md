@@ -162,7 +162,7 @@ No product features are described or implied in the source material. The article
 2. **Region Detail Page** (`/region/:region`)
    - Header: region name, latest vehicle count, % change vs prior period, last updated.
    - Time-series chart (line) with toggle: absolute count / % change. Granularity: daily/weekly/monthly.
-   - Annotation markers for known events (e.g., service launch, regulatory approval) — data source TBD.
+   - Annotation markers for known events (e.g., service launch, regulatory approval) — data source not identified in the source materials.
    - "Download CSV" button exports visible series.
 
 3. **Hotspot Explorer** (`/hotspots`)

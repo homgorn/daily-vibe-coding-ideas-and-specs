@@ -23,13 +23,21 @@ canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/10
 - **Origin**: research
 - **Tags**: 
 
-## Problem\n\nF-Droid's current client faces challenges in delivering a modern, user-friendly experience for discovering and installing free and open-source Android applications. The existing architecture may limit timely updates, repository flexibility, and integration with newer Android versions, potentially restricting user freedom and adoption. [source:0]
+## Problem
 
-## Solution\n\nF-Droid 2.0 represents a major rewrite aimed at delivering a new chapter for Android freedom. It introduces a modernized codebase, improved UI/UX, enhanced repository handling, and better alignment with current Android platform capabilities to empower users with seamless access to free software. [source:0]
+F-Droid's current client faces challenges in delivering a modern, user-friendly experience for discovering and installing free and open-source Android applications. The existing architecture may limit timely updates, repository flexibility, and integration with newer Android versions, potentially restricting user freedom and adoption. [source:0]
 
-## Target User\n\nAndroid users who prioritize software freedom, privacy, and open-source ecosystems. This includes privacy-conscious individuals, developers, and organizations seeking a Google Play alternative for distributing and installing FOSS applications without proprietary dependencies. [source:0]
+## Solution
 
-## Key Features\n\nSpecific features for F-Droid 2.0 are not enumerated in the source announcement. The release is described as 'a new chapter for Android freedom,' suggesting architectural improvements, usability enhancements, and expanded freedom-oriented capabilities such as modernized UI, improved repository management, and stronger security. [source:0]
+F-Droid 2.0 represents a major rewrite aimed at delivering a new chapter for Android freedom. It introduces a modernized codebase, improved UI/UX, enhanced repository handling, and better alignment with current Android platform capabilities to empower users with seamless access to free software. [source:0]
+
+## Target User
+
+Android users who prioritize software freedom, privacy, and open-source ecosystems. This includes privacy-conscious individuals, developers, and organizations seeking a Google Play alternative for distributing and installing FOSS applications without proprietary dependencies. [source:0]
+
+## Key Features
+
+Specific features for F-Droid 2.0 are not enumerated in the source announcement. The release is described as 'a new chapter for Android freedom,' suggesting architectural improvements, usability enhancements, and expanded freedom-oriented capabilities such as modernized UI, improved repository management, and stronger security. [source:0]
 
 ## Tech Stack & Architecture
 
