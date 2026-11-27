@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import engine.spec as spec_mod  # noqa: E402
-from engine.providers import get_provider  # noqa: E402
+from engine.providers import get_provider, parse_json_object  # noqa: E402
 
 IDEA = {
     "id": 1,
@@ -46,7 +46,7 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             print(f"    call failed: {str(exc)[:120]}")
             continue
-        parsed = spec_mod.extract_json_object(resp.content)
+        parsed = parse_json_object(resp.content)
         print(f"    raw      : {resp.content[:160]!r}")
         print(f"    parsed   : {bool(parsed)} -> {list(parsed)[:4] if parsed else None}")
         if parsed:

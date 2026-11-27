@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from engine.config import secret  # noqa: E402
-from engine.spec import extract_json_object  # noqa: E402
+from engine.providers import parse_json_object  # noqa: E402
 
 MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
@@ -64,7 +64,7 @@ def main() -> int:
     print("starts with {:", content.lstrip().startswith("{"), flush=True)
     print("fence present:", "```" in content, flush=True)
     print("count of {:", content.count("{"), "count of }:", content.count("}"), flush=True)
-    parsed = extract_json_object(content)
+    parsed = parse_json_object(content)
     print("parsed:", bool(parsed), flush=True)
     if parsed:
         print("keys:", list(parsed), flush=True)

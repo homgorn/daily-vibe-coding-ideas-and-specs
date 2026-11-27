@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from engine.config import secret  # noqa: E402
-from engine.spec import extract_json_object  # noqa: E402
+from engine.providers import parse_json_object  # noqa: E402
 
 MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
@@ -79,7 +79,7 @@ def probe(max_tokens: int, key: str) -> None:
     finish = choice.get("finish_reason")
     content = choice.get("message", {}).get("content", "") or ""
     usage = data.get("usage", {})
-    parsed = extract_json_object(content)
+    parsed = parse_json_object(content)
     print(
         f"max_tokens={max_tokens:5d}  finish_reason={finish:8s}  "
         f"completion={usage.get('completion_tokens')}  chars={len(content)}  "

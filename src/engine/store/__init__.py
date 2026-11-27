@@ -75,12 +75,6 @@ def drop_stale_siblings(path: Path) -> list[Path]:
     return removed
 
 
-def _base_url() -> str:
-    from engine.config import load_config
-
-    return str(load_config().get("site", {}).get("base_url", "https://example.com")).rstrip("/")
-
-
 def write_note(content: str, title: str, category: str = "general") -> Path:
     """Write a note to data/YYYY-MM-DD/notes/"""
     ensure_dirs()
@@ -127,9 +121,9 @@ idea_id: {idea_id}
 date: {today}
 viability_score: {viability.get('score', 0)}
 viability_confidence: {viability.get('confidence', 0)}
+viability_basis: {viability.get('basis', 'unknown')}
 status: draft
 origin: research
-canonical: {_base_url()}/specs/{idea_id}
 ---
 """
     # Data mirror
@@ -156,17 +150,20 @@ def write_idea(idea: dict) -> Path:
     title = idea.get("title", "untitled").replace('"', "'")
     safe_title = safe_name(title)
 
+    viability = idea.get('viability', {}) or {}
     frontmatter = f"""---
 idea_id: {idea_id}
 title: "{title}"
 summary: "{idea.get('summary', '').replace('"', '\\"')}"
 origin: {idea.get('origin', 'research')}
 status: {idea.get('status', 'new')}
-viability_score: {idea.get('viability', {}).get('score', 0)}
-viability_confidence: {idea.get('viability', {}).get('confidence', 0)}
+viability_score: {viability.get('score', 0)}
+viability_confidence: {viability.get('confidence', 0)}
+viability_basis: {viability.get('basis', 'unknown')}
+viability_rationale: "{str(viability.get('rationale', '')).replace('"', chr(39))}"
 tags: {json.dumps(idea.get('tags', []), ensure_ascii=False)}
 related: {json.dumps(idea.get('related', []), ensure_ascii=False)}
-date: {today}
+date: {idea.get('created_at', today)[:10] if idea.get('created_at') else today}
 ---
 """
     content = idea.get("content", "")

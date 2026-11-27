@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from engine.store.db import init_db
+import engine.index as index_mod
 from engine.index import (
     build_global_index,
     build_day_index,
@@ -17,6 +18,24 @@ from engine.index import (
     build_idea_indexes,
     build_all_indexes,
 )
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _index_output(tmp_path, monkeypatch):
+    """Pin every index output path into tmp_path.
+
+    Isolating the DB is not enough: `INDEX_DIR` and `PUBLISH_DIR` are
+    module-level constants, so before this fixture existed the whole suite
+    overwrote the repository's tracked `index/`. ADR-011.
+    """
+    out = tmp_path / "index"
+    monkeypatch.setattr(index_mod, "INDEX_DIR", out)
+    monkeypatch.setattr(index_mod, "PUBLISH_DIR", tmp_path / "publish")
+    monkeypatch.setattr(index_mod, "KNOWLEDGE_DIR", tmp_path / "knowledge")
+    (tmp_path / "publish").mkdir(parents=True, exist_ok=True)
+    return out
 
 
 def setup_test_db(tmp_path):

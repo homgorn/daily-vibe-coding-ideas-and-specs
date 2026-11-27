@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from engine.store.db import init_db
-from engine.providers import complete, get_provider
+from engine.providers import complete, get_provider, parse_json_object
 from engine.store import write_spec
 
 
@@ -79,17 +79,32 @@ def load_idea(conn, idea_id: int) -> dict | None:
 
 
 def load_cluster_items(conn, idea_id: int) -> list[dict]:
+    """Source items for an idea.
+
+    ADR-010: `idea_sources` is the stored answer, so no reverse lookup through
+    `item_clusters` is needed. Ideas created before migration 4 have no rows
+    there, so they fall back to the old reconstruction.
+    """
     rows = conn.execute("""
+        SELECT DISTINCT i.*, s.name as source_name
+        FROM idea_sources src
+        JOIN items i ON i.id = src.item_id
+        JOIN sources s ON i.source_id = s.id
+        WHERE src.idea_id = ?
+    """, (idea_id,)).fetchall()
+    if rows:
+        return [dict(r) for r in rows]
+
+    legacy = conn.execute("""
         SELECT DISTINCT i.*, s.name as source_name
         FROM ideas ide
         JOIN items i ON i.id = ide.item_id
             OR (ide.item_id IS NULL AND i.url = ide.source_url)
         JOIN item_clusters ic ON ic.item_id = i.id
-        JOIN clusters c ON ic.cluster_id = c.id
         JOIN sources s ON i.source_id = s.id
         WHERE ide.id = ?
     """, (idea_id,)).fetchall()
-    return [dict(r) for r in rows]
+    return [dict(r) for r in legacy]
 
 
 def _clamp_title(title: str, limit: int = 70) -> str:
@@ -138,61 +153,6 @@ SPEC_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Interfaces and UX", ("api", "ui_ux")),
     ("Shipping", ("monetization", "risks", "launch_checklist", "cited_sources")),
 )
-
-
-def extract_json_object(text: str) -> dict | None:
-    """Достаёт JSON-объект из ответа модели.
-
-    Модели любят оборачивать JSON в ```json-блок, добавлять прозу
-    до/после и ломать формат. Здесь снимаем все эти обёртки, прежде чем
-    сдаваться на fallback.
-    """
-    if not text:
-        return None
-    candidate = text.strip()
-
-    fence = re.search(
-        r"```(?:json)?\s*(.+?)\s*```", candidate, re.DOTALL | re.IGNORECASE
-    )
-    if fence:
-        candidate = fence.group(1).strip()
-
-    try:
-        parsed = json.loads(candidate)
-        if isinstance(parsed, dict):
-            return parsed
-    except json.JSONDecodeError:
-        pass
-
-    start = candidate.find("{")
-    if start == -1:
-        return None
-    depth = 0
-    in_string = False
-    escaped = False
-    for idx in range(start, len(candidate)):
-        char = candidate[idx]
-        if in_string:
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == '"':
-                in_string = False
-            continue
-        if char == '"':
-            in_string = True
-        elif char == "{":
-            depth += 1
-        elif char == "}":
-            depth -= 1
-            if depth == 0:
-                try:
-                    parsed = json.loads(candidate[start : idx + 1])
-                except json.JSONDecodeError:
-                    return None
-                return parsed if isinstance(parsed, dict) else None
-    return None
 
 
 def generate_spec(idea: dict, cluster_items: list[dict]) -> str:
@@ -244,8 +204,15 @@ def generate_spec(idea: dict, cluster_items: list[dict]) -> str:
         for attempt in range(MAX_GROUP_ATTEMPTS):
             if not outstanding:
                 break
-            requested = {
-                key: f"## {heading}\\n\\n..."
+            # Keys for the instruction, and a separate example shape. These used
+            # to be one dict whose value was the string "## Heading\n\n..." — and
+            # because json.dumps re-escaped it, the model saw a literal `\\n\\n` in
+            # the example and copied that as text: `## Problem\n\nF-Droid's...`
+            # is an inert heading, not a section. Real newlines here, because
+            # this dict is serialized straight into the prompt.
+            requested_keys = [key for key, _heading in SPEC_SECTIONS if key in outstanding]
+            example_shape = {
+                key: f"## {heading}\n\nOne or two paragraphs of substance."
                 for key, heading in SPEC_SECTIONS
                 if key in outstanding
             }
@@ -273,11 +240,13 @@ def generate_spec(idea: dict, cluster_items: list[dict]) -> str:
                 f"## Required Output Format\n"
                 f"Return ONLY a JSON object with exactly these keys and no "
                 f"others: "
-                f"{', '.join(requested)}.\n"
+                f"{', '.join(requested_keys)}.\n"
                 f"Every key must be present. The JSON must be complete and "
-                f"closed.\n\n"
+                f"closed.\n"
+                f"Each value is markdown text starting with its heading and a "
+                f"blank line. Do not write the two characters backslash-n.\n\n"
                 f"Example shape:\n"
-                f"{json.dumps(requested, indent=2, ensure_ascii=False)}\n\n"
+                f"{json.dumps(example_shape, indent=2, ensure_ascii=False)}\n\n"
                 f"Keep each section concise so the whole object fits in the "
                 f"response limit.\n"
                 f"{style}\n"
@@ -288,7 +257,7 @@ def generate_spec(idea: dict, cluster_items: list[dict]) -> str:
             except Exception as exc:  # noqa: BLE001
                 failures.append(f"{group_name}: {exc}")
                 break
-            payload = extract_json_object(response.content)
+            payload = parse_json_object(response.content)
             if not payload:
                 # Truncated or malformed: nothing recovered, so re-ask the
                 # whole outstanding set rather than silently dropping it.

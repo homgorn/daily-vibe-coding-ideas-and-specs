@@ -187,24 +187,48 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(f"  LLM time spent (min): {spent}")
         # Phase 6: VALIDATE
         print("\n[6/8] VALIDATE...")
-        from engine.validate import validate_artifact
+        from engine.publish.ledger import record_publish
         from engine.store import PUBLISH_DIR
+        from engine.validate import validate_artifact, validate_config
 
+        rules = validate_config(cfg)
         validated = 0
         failed = 0
-        specs_dir = PUBLISH_DIR / "en" / "specs"
-        if specs_dir.exists():
-            for md_file in sorted(specs_dir.glob("*.md")):
-                report = validate_artifact(md_file, "spec", check_links_online=False)
+        gate_failures: list[str] = []
+        for kind in ("specs", "ideas"):
+            folder = PUBLISH_DIR / "en" / kind
+            artifact_type = "spec" if kind == "specs" else "idea"
+            if not folder.exists():
+                continue
+            for md_file in sorted(folder.glob("*.md")):
+                report = validate_artifact(
+                    md_file,
+                    artifact_type,
+                    check_links_online=rules["check_links_online"],
+                    link_timeout=rules["link_timeout"],
+                )
                 if report.passed:
                     validated += 1
+                    record_publish(
+                        conn, artifact_type, md_file,
+                        channel="github_pages", status="validated",
+                    )
                 else:
                     failed += 1
-                    errors = []
-                    for r in report.results:
-                        errors.extend(r.errors)
-                    print(f"  FAIL {md_file.name}: {errors[:3]}")
-        results["validate"] = {"passed": validated, "failed": failed}
+                    errors = [
+                        err for r in report.results if not r.passed for err in r.errors
+                    ]
+                    gate_failures.append(f"{md_file.name}: {errors[:2]}")
+                    record_publish(
+                        conn, artifact_type, md_file,
+                        channel="github_pages", status="failed", error="; ".join(errors[:3]),
+                    )
+                    print(f"  FAIL {md_file.name}: {errors[:2]}")
+        results["validate"] = {
+            "passed": validated,
+            "failed": failed,
+            "links_online": rules["check_links_online"],
+        }
         print(f"  validated={validated}, failed={failed}")
         # Phase 7: INDEX
         print("\n[7/8] INDEX...")
@@ -230,19 +254,42 @@ def cmd_run(args: argparse.Namespace) -> int:
             results["knowledge"] = len(names)
             print(f"  knowledge: {len(names)} service cards indexed")
         # Phase 8: SITE
-        print("\n[8/8] SITE...")
+        print("\n[8/8] SITE + DASHBOARD...")
+        from engine.publish.ledger import record_site_build
         from engine.publish.site import build_site
+
+        # Dashboard first: build_site copies dashboard/data.json into the site,
+        # and the file is gitignored, so CI never has it. Without this phase the
+        # deployed dashboard page shipped empty.
+        from engine.publish.dashboard import build_dashboard
+
+        dashboard_stats = build_dashboard(conn, ROOT)
+        results["dashboard"] = dashboard_stats
+        print(
+            f"  dashboard: ideas={dashboard_stats.get('ideas', 0)}, "
+            f"today_items={dashboard_stats.get('today_items', 0)}, "
+            f"today_ideas={dashboard_stats.get('today_ideas', 0)}"
+        )
 
         site_stats = build_site()
         results["site"] = {
             "pages": site_stats["pages"],
             "broken_links": len(site_stats["broken_links"]),
             "excluded": site_stats.get("excluded", 0),
+            "dashboard": site_stats.get("dashboard", False),
         }
+        record_site_build(
+            conn, {"base_url": cfg.get("site", {}).get("base_url", ""), **site_stats}
+        )
+        if site_stats.get("broken_links"):
+            print(f"  BROKEN LINKS ({len(site_stats['broken_links'])}):")
+            for link in site_stats["broken_links"][:5]:
+                print(f"    {link}")
         print(
             f"  pages={site_stats['pages']}, "
             f"broken links={len(site_stats['broken_links'])}, "
-            f"excluded unvalidated={site_stats.get('excluded', 0)}"
+            f"excluded unvalidated={site_stats.get('excluded', 0)}, "
+            f"dashboard_copied={site_stats.get('dashboard', False)}"
         )
         # Update run log
         elapsed = time.time() - run_start
@@ -320,7 +367,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
         print(f"Passed: {report.passed}")
         for r in report.results:
             status = "✓" if r.passed else "✗"
-            print(f"  {status} {r.agent}: score={r.score:.1f}")
+            print(f"  {status} {r.agent}")
             for e in r.errors:
                 print(f"    ERROR: {e}")
             for w in r.warnings:
@@ -344,113 +391,17 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 def cmd_dashboard(args: argparse.Namespace) -> int:
     conn = init_db()
-    today = date.today().isoformat()
-    # Gather dashboard data
-    data = {
-        "date": today,
-        "counts": {},
-        "recent_ideas": [],
-        "recent_specs": [],
-        "recent_items": [],
-        "clusters": [],
-        "tags": [],
-        "last_run": None,
-    }
-    for table in (
-        "items",
-        "ideas",
-        "specs",
-        "clusters",
-        "tags",
-        "publish_ledger",
-    ):
-        data["counts"][table] = conn.execute(
-            f"SELECT COUNT(*) AS c FROM {table}"
-        ).fetchone()["c"]
-    # Today's items
-    data["counts"]["today_items"] = conn.execute(
-        "SELECT COUNT(*) AS c FROM mentions WHERE day = ?", (today,)
-    ).fetchone()["c"]
-    # Today's ideas
-    data["counts"]["today_ideas"] = conn.execute(
-        "SELECT COUNT(*) AS c FROM ideas WHERE created_at LIKE ?", (f"{today}%",)
-    ).fetchone()["c"]
-    # Recent ideas
-    rows = conn.execute(
-        """
-        SELECT id, title, summary, status, viability, origin, created_at
-        FROM ideas ORDER BY created_at DESC LIMIT 20
-    """
-    ).fetchall()
-    for r in rows:
-        v = json.loads(r["viability"]) if r["viability"] else {}
-        data["recent_ideas"].append(
-            {
-                "id": r["id"],
-                "title": r["title"],
-                "summary": r["summary"],
-                "status": r["status"],
-                "score": v.get("score", 0),
-                "origin": r["origin"],
-                "date": r["created_at"][:10],
-            }
-        )
-    # Recent specs
-    rows = conn.execute(
-        """
-        SELECT s.id, s.path, s.status, s.created_at, i.title as idea_title
-        FROM specs s JOIN ideas i ON s.idea_id = i.id
-        ORDER BY s.created_at DESC LIMIT 10
-    """
-    ).fetchall()
-    for r in rows:
-        data["recent_specs"].append(
-            {
-                "id": r["id"],
-                "path": _rel_path(r["path"]),
-                "status": r["status"],
-                "idea_title": r["idea_title"],
-                "date": r["created_at"][:10],
-            }
-        )
-    # Clusters
-    rows = conn.execute(
-        """
-        SELECT c.id, c.name, COUNT(ic.item_id) as cnt
-        FROM clusters c LEFT JOIN item_clusters ic ON c.id = ic.cluster_id
-        GROUP BY c.id ORDER BY cnt DESC LIMIT 15
-    """
-    ).fetchall()
-    for r in rows:
-        data["clusters"].append({"id": r["id"], "name": r["name"], "count": r["cnt"]})
-    # Tags
-    rows = conn.execute(
-        """
-        SELECT t.name, COUNT(it.item_id) as cnt
-        FROM tags t LEFT JOIN item_tags it ON t.id = it.tag_id
-        GROUP BY t.id ORDER BY cnt DESC LIMIT 30
-    """
-    ).fetchall()
-    for r in rows:
-        data["tags"].append({"name": r["name"], "count": r["cnt"]})
-    # Last run
-    last = conn.execute(
-        "SELECT started_at, finished_at, status, phase FROM run_logs ORDER BY id DESC LIMIT 1"
-    ).fetchone()
-    if last:
-        data["last_run"] = dict(last)
-    # Write to dashboard/data.json
-    dashboard_path = ROOT / "dashboard" / "data.json"
-    dashboard_path.parent.mkdir(parents=True, exist_ok=True)
-    dashboard_path.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    print(f"Dashboard data written: {dashboard_path}")
+    from engine.publish.dashboard import build_dashboard
+
+    stats = build_dashboard(conn, ROOT)
+    print(f"Dashboard data written: {stats['path']}")
     print(
-        f"  ideas={data['counts']['ideas']}, specs={data['counts']['specs']}, "
-        f"today_items={data['counts']['today_items']}, "
-        f"today_ideas={data['counts']['today_ideas']}"
+        f"  ideas={stats['ideas']}, specs={stats['specs']}, "
+        f"today_items={stats['today_items']}, today_ideas={stats['today_ideas']}"
+    )
+    print(
+        f"  ledger rows={stats['ledger_rows']}, "
+        f"unscored ideas={stats['unscored_ideas']}"
     )
     return 0
 

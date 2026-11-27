@@ -32,7 +32,8 @@ jobs:
       - name: Build static site
         # build-site renders from the committed publish/en/ tree and applies the
         # validation gate. It needs no secrets, so this step also works on a
-        # fork and in CI with no .env.
+        # fork and in CI with no .env. The dashboard payload is regenerated
+        # from the committed db/engine.db when dashboard/data.json is absent.
         run: python src/cli.py build-site
       # v3 of this action is deprecated and fails on current runners.
       - name: Upload artifact

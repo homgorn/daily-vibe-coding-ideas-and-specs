@@ -15,7 +15,7 @@ if sys.platform == "win32":
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from engine.spec import extract_json_object  # noqa: E402
+from engine.providers import parse_json_object  # noqa: E402
 
 conn = sqlite3.connect(ROOT / "db" / "llm_cache.sqlite")
 rows = list(
@@ -26,6 +26,6 @@ rows = list(
 )
 
 for created_at, raw in rows:
-    parsed = extract_json_object(raw)
+    parsed = parse_json_object(raw)
     keys = list(parsed) if parsed else None
     print(f"{created_at}  chars={len(raw):6d}  keys={keys}")

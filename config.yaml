@@ -19,24 +19,25 @@ engine:
 
 models:
   provider: "openrouter"   # mock | openrouter | opencode | openai
-  # Free-tier модели OpenRouter (замеры 2026-09-27, tools/bench_models.py).
-  # Free-пул rate-limited и может стоять в очереди минутами, поэтому:
-  #   1) у каждой стадии есть запасные модели — движок переключается сам
-  #   2) max_tokens ограничены по стадиям (большие лимиты = минуты ожидания)
-  # Проверить свои: python tools/check_models.py  /  python tools/bench_models.py
-  cheap: "nvidia/nemotron-3.5-lightning:free"         # аннотации, классификация (~97 tok/s)
-  medium: "nvidia/nemotron-3-super-120b-a12b:free"    # кластеризация, summary (~60 tok/s)
-  expensive: "nvidia/nemotron-3-ultra-550b-a55b:free" # синтез идей, глубокие спеки (~50 tok/s)
+  # Живые free-модели OpenRouter (измерено 2026-11-27, GET /api/v1/models:
+  # 477 моделей, 11 с нулевой ценой prompt+completion). Мертвые модели из
+  # конфига 2026-09-27 больше не существуют: nvidia/nemotron-3-super-120b-a12b:free
+  # и liquid/lfm-2.5-2.6b:free возвращают 404. Проверять перед прогоном:
+  #   python tools/check_models.py && python tools/probe_free_models.py
+  # Уверенность в наличии 10/10 (API), в качестве 7/10 (не бенчмаркились).
+  cheap: "liquid/lfm-3-1.7b:free"                      # быстрая классификация
+  medium: "google/gemma-4-31b-it:free"                 # кластеризация, summary
+  expensive: "nvidia/nemotron-3-ultra-550b-a55b:free"   # синтез, глубокие спеки
   fallbacks:
     cheap:
+      - "recursive/flint-v1.0:free"
       - "google/gemma-4-26b-a4b-it:free"
-      - "liquid/lfm-2.5-2.6b:free"
     medium:
+      - "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
       - "nvidia/nemotron-3.5-lightning:free"
-      - "google/gemma-4-26b-a4b-it:free"
     expensive:
-      - "nvidia/nemotron-3-super-120b-a12b:free"
-      - "nvidia/nemotron-3.5-lightning:free"
+      - "inclusionai/ling-3.2-flash:free"
+      - "particle-ai/particle-1:free"
   max_tokens: 2000
   # Потолок, а не цель: модель останавливается сама. Замеренная причина обрезки
   # 2026-09-27 — JSON-экранирование съедает токены, и группа из 4 секций
@@ -65,11 +66,15 @@ sources:
   producthunt: false             # требует ключ
   reddit_rss: ["r/vibecoding", "r/artificial", "r/SideProject", "r/ChatGPTCoding"]
   npm_weekly: true
+  npm_keywords: ["ai", "llm", "agent", "rag", "mcp"]
   rss_blogs:
     - "https://github.blog/feed/"
     - "https://openai.com/blog/rss.xml"
-    - "https://www.anthropic.com/news/rss.xml"
     - "https://vercel.com/blog/rss.xml"
+    - "https://simonwillison.net/atom/everything/"
+  # anthropic.com/news/rss.xml, /rss.xml and /feed.xml all return HTTP 404
+  # (verified 2026-10-05) — Anthropic publishes no RSS feed. Remove this key if
+  # a source_errors entry for it appears.
 
 publish:
   channels:
@@ -154,11 +159,23 @@ schedule:
   weekly_report: "mon 18:00"
 
 site:
-  # Включи Pages в настройках репо (Settings → Pages → Source: GitHub Actions),
-  # потом URL станет https://<user>.github.io/daily-vibe-coding-ideas-and-specs
+  # GitHub Pages保持不变：переименование репо сломает публичный URL.
+  # dailyvibespec.com свободен по RDAP (2026-11-27) — подключить через Cloudflare Pages.
   base_url: "https://homgorn.github.io/daily-vibe-coding-ideas-and-specs"
-  title: "Daily Vibe Coding Ideas & Specs"
-  tagline: "Fresh vibe-coding product ideas every day, with viability scores and agent-ready specs."
+  title: "DailyVibeSpec"
+  tagline: "Signals → ideas → specs → launch. Every day."
+  description: >-
+    DailyVibeSpec is an open-source engine that turns 30+ daily signals from GitHub,
+    Hacker News, Reddit, npm and AI blogs into product ideas with grounded viability
+    scores and agent-ready specs for Claude Code, OpenCode, Codex, Cursor and Antigravity.
+  author: "DailyVibeSpec"
   language: "en"
   github_url: "https://github.com/homgorn/daily-vibe-coding-ideas-and-specs"
+  keywords:
+    - vibe coding ideas
+    - agent ready specs
+    - AI product ideas
+    - GitHub trending ideas
+    - spec driven development
+    - generative engine optimization
   items_per_feed: 20

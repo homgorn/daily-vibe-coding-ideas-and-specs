@@ -191,6 +191,35 @@ MIGRATIONS: list[tuple[int, str]] = [
     CREATE VIRTUAL TABLE IF NOT EXISTS service_docs_fts
         USING fts5(name, kind, endpoints, notes, tags, docs_path);
     """),
+    (4, """
+    -- ADR-010: synthesis. `Idea.cluster_id` existed in the dataclass and in
+    -- save_ideas()' signature but was never persisted, so a synthesized idea
+    -- had no stored link to the cluster it came from and
+    -- `spec.load_cluster_items()` had to reconstruct it by reverse lookup
+    -- through item_clusters.
+    ALTER TABLE ideas ADD COLUMN cluster_id INTEGER REFERENCES clusters(id);
+
+    -- Dedup: a synthesized idea spans many sources and has no single
+    -- source_url, so the old source_url dedup could not apply. NULL for
+    -- manual ideas, which must never merge with each other.
+    ALTER TABLE ideas ADD COLUMN fingerprint TEXT;
+    CREATE UNIQUE INDEX IF NOT EXISTS ideas_fingerprint_unique
+        ON ideas(fingerprint) WHERE fingerprint IS NOT NULL;
+
+    CREATE TABLE IF NOT EXISTS idea_sources (
+        idea_id INTEGER NOT NULL REFERENCES ideas(id),
+        item_id INTEGER NOT NULL REFERENCES items(id),
+        PRIMARY KEY (idea_id, item_id)
+    );
+    CREATE INDEX IF NOT EXISTS idea_sources_item ON idea_sources(item_id);
+    """),
+    (5, """
+    -- ADR-010 / news: the old pipeline marked every headline processed without
+    -- reading it. Store the structured LLM assessment on the row so a decision
+    -- to skip an item is auditable rather than a bare processed=1 flag.
+    ALTER TABLE news_items ADD COLUMN insights TEXT;
+    CREATE INDEX IF NOT EXISTS news_items_processed ON news_items(processed);
+    """),
 ]
 
 

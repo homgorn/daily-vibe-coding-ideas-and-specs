@@ -19,7 +19,7 @@ if sys.platform == "win32":
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from engine.spec import extract_json_object  # noqa: E402
+from engine.providers import parse_json_object  # noqa: E402
 
 conn = sqlite3.connect(ROOT / "db" / "llm_cache.sqlite")
 rows = list(
@@ -32,7 +32,7 @@ rows = list(
 print(f"{'when':22s} {'chars':>6} {'closed':>7}  verdict / keys")
 for created_at, raw in rows:
     closed = raw.rstrip().endswith("}")
-    parsed = extract_json_object(raw)
+    parsed = parse_json_object(raw)
     if not closed:
         verdict = "TRUNCATED (retryable by asking again)"
     elif parsed is None:

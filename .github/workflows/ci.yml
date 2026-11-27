@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest tests/ -q
+      - name: Validate published artifacts
+        run: |
+          python src/cli.py validate --dir publish/en/specs
+          python src/cli.py validate --dir publish/en/ideas
+      - name: Build site (link check must be 0)
+        run: python src/cli.py build-site

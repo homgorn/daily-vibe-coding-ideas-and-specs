@@ -2,6 +2,68 @@
 
 Формат: дата — что изменилось — кем (bot/agent/user). Правило: **каждый** коммит, меняющий поведение или контент, добавляет запись здесь.
 
+
+## 2026-11-27 — Синтез, честность данных, rebranding в DailyVibeSpec, AEO/SEO
+
+### Ревью и SDD
+- `docs/reviews/2026-10-03-engine-review.md` + `docs/reviews/INDEX.md`: 4 блокера, 20 significant, 11 minor.
+- ADR-010 (LLM-синтез и обоснованная viability), ADR-011 (изоляция выходов тестов), ADR-012 (9 агентов, warnings не блокируют, score удалён).
+- `constitution.md` §3/§5 приведены к коду (9 агентов; `docs/legal/checklist.md` теперь существует).
+- План работ: `docs/PLANS/2026-11-27-scale-plan.md` + план/туду в Project knowledge.
+
+### BLOCKER-ы закрыты и измерены
+- **Тесты больше не пишут в репозиторий.** `tests/conftest.py` перенаправляет 8 модульных выходных путей в tmp; `tests/test_index.py` делает это явно; `tests/test_isolation.py` проверяет, что после полного прогона `index/` и `publish/` не изменены. Раньше все 9 отслеживаемых файлов `index/` в HEAD содержали тестовые фикстуры. `index/` убран из git (файлы остались на диске), `.gitignore` обновлён.
+- **`GITHUB_TOKEN` подключён.** `fetch_all()` читает `secret("GITHUB_TOKEN")`; живой замер: **91 репозиторий** за прогон против 8–14 без токена. Уверенность 10/10.
+- **Невалидный GitHub-запрос.** `sort:stars` был внутри `q=` — API отклонял запрос, а `except: continue` прятал ошибку. Сортировка вынесена в `&sort=`, ошибки Sources возвращаются в `source_errors` run-лога.
+- **Все 5 источников включены.** Реализованы `fetch_reddit`, `fetch_npm_weekly`, `fetch_rss_blogs`; `config.sources` теперь читается. Дневной лимит 80 распределяется поровну на активные источники, чтобы первые не съедали бюджет (была проблема: github+hn съедали всё, npm/rss получали 0).
+- **RSS-архивы больше не считаются свежими.** Окно 14 дней + 20 записей на фид. Было: 2885 «новых» item'ов за прогон. Anthropic RSS удалён — все три URL возвращали 404 (измерено). Добавлен Simon Willison.
+- **Реальные теги.** `save_ideas` вызывает `link_item_tags`; `item_tags` больше не пуста. Раньше 0 строк при 4 тегах → все спеки `tags: []`.
+
+### Синтез (ядро продукта)
+- `synthesize` переписан: LLM-кластеризация по смыслу батчами по 20 + один вызов на кластер, возвращающий 1–3 идеи **вместе с оценкой**. Удалены захардкоженные `50/50` и импорт-призрак `complete`.
+- Viability = `basis`/`rationale`/`scored_at`/`confidence`; confidence отражает объём доказательств, а не уверенность модели.
+- Идея без оценки сохраняется с `basis: none` и **блокируется валидатором** — та же логика, что `FALLBACK_MARKER` в ADR-006.
+- Миграция 4: `ideas.cluster_id`, `ideas.fingerprint` + частичный unique index, `idea_sources`. `spec.load_cluster_items()` читает `idea_sources`, old path — fallback.
+- Дедуп идей по fingerprint (заголовок + отсортированные source ids), а не по `source_url` — у синтезированной идеи нет одного URL.
+- Общий `parse_json_object` перенесён в `engine.providers`; 5 tools переключены; копий нет.
+
+### Валидация и публикация
+- 9 агентов вместо 5. `image`/`video`/`post` теперь умеют выдавать `errors` (раньше четыре агента были декорацией). `score` удалён — warnings не блокируют, errors блокируют.
+- `validate.link_check_online` управляется из конфига. `check_legal`: конкретные investment-фразы вместо слова «investment» в любом тексте.
+- Новый гейт: неоценённая идея, `TBD`, литеральный `\n` в заголовке — FAIL. Живой `build-site` сразу отсёк 2 битых артефакта (F-Droid, Waymo).
+- `publish/ledger.py` — каждая валидированная/отвергнутая запись попадает в `publish_ledger`; идемпотентно по (артефакт, канал). Раньше таблица была пуста при 10 опубликованных спеках.
+- Dashboard вынесен в `engine.publish.dashboard`; `build-site` сам пересобирает `data.json` из `db/engine.db`, если файла нет — CI больше не публикует пустой дашборд.
+- `run` теперь включает dashboard-фазу и записывает результат сборки сайта в реестр.
+
+### News
+- `news.analyze_news()` больше не `SELECT`: реальный LLM-анализ батчами, structured `insights` в БД (миграция 5). Идея создаётся только при найденной возможности; остальные помечаются с причиной. Неудачная пачка остаётся `processed=0`.
+
+### Бренд и AEO: бренд и AEO
+- Название **DailyVibeSpec** выбрано по SEO-ключам `daily` + `vibe` + `spec`. `dailyvibespec.com/.dev/.ai/.io` свободны по RDAP (измерено 2026-11-27, 10/10). GitHub-репо **не переименован**: это сломает существующий Pages URL.
+- `research/2026-11-27-market-and-competitors.md`: рынок дайджестов, прямой конкурент vibecodevibes.com (149 идей, 7 источников, $9/мес), AEO-практики с источниками и уверенностью 0–10.
+- `research/2026-11-27-knowledge-graph.md` + `db/knowledge.db` + `tools/knowledge_graph.py`: 23 сущности, 26 триплетов, 6 свидетельств, evidence_kind = measured/reported/derived.
+- `research/INDEX.md`, `docs/brand/BRAND.md`, `docs/legal/checklist.md`.
+- Сайт: answer-first 48 слов под H1, таблица фактов, таблица сравнений, 8 FAQ, именованный автор, `dateModified`, 3 типа JSON-LD (главная: WebSite/Organization/FAQPage; статьи: Article/BreadcrumbList/FAQPage), `robots.txt` явно разрешает GPTBot/ClaudeBot/PerplexityBot/Google-Extended/CCBot. Обоснование — [GEO, KDD 2024](https://arxiv.org/abs/2311.09735).
+- `README.md` (EN) и `README.ru.md` переписаны: answer-first, таблицы, FAQ, честный статус (медиа/боты/PWA — не реализованы).
+
+### Инфраструктура
+- Модели OpenRouter обновлены: мертвые `nvidia/nemotron-3-super-120b-a12b:free` и `liquid/lfm-2.5-2.6b:free` (404) заменены на живые из `GET /api/v1/models` (11 free-моделей). Уверенность в наличии 10/10, в качестве 7/10.
+- **Free-квота OpenRouter исчерпана** до 2026-11-28T00:00Z (429, X-RateLimit 1000/1000). Живой LLM-прогон отложен до сброса; вся проверка логики сделана моками.
+- `frameworks/bmad-method`: битый gitlink с абсолютным `G:\` путём де-регистрирован, 658 файлов остались на диске; `git status` снова работает.
+- `.github/workflows/ci.yml` был не закоммичен — CI не запускался ни разу. `site.py` содержит незакоммиченную `_dedupe_entries` — обе правки включены в коммит.
+
+### Верификация
+- **180 тестов** проходят (`python -m pytest tests/ -q`), в том числе 23 новых на synthesize и ledger, 5 на news.
+- `python src/cli.py build-site`: 25 страниц, 0 битых ссылок, 2 отсечения валидатором, дашборд скопирован.
+- Проверка AEO на собранном сайте: answer-first 48 слов, 8 FAQ, 3 JSON-LD-блока, LLM-краулеры разрешены.
+- Проверка изоляции: после полного прогона тестов `git status` для `index/` и `publish/` чист.
+- Живые замеры fetch: 91 GitHub item, npm 81, ошибки Reddit 429 и битых RSS видны в `source_errors`.
+
+### Осталось (следующий чанк)
+- Живой `run` с OpenRouter после сброса квоты: перегенерировать 11 старых идей (score 50) и 2 отсечённых спеки.
+- Cloudflare Pages проект + домен `dailyvibespec.com` (нужна покупка домена и юр-проверка trademark).
+- Регистрация GitHub description/topics, финальный smoke.
+
 ## 2026-09-27 — Живой LLM: OpenRouter free-tier, фолбэки, бюджеты, офлайн-тесты
 
 ### Найдено при подключении живого LLM: спеки были пустыми

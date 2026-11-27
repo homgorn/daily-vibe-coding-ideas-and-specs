@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import time
 from abc import ABC, abstractmethod
@@ -24,6 +25,89 @@ class LLMResponse:
     model: str
     usage: dict[str, int] = field(default_factory=dict)
     cached: bool = False
+
+
+def parse_json_object(text: str) -> dict | None:
+    """Extract a JSON object from a model response, or None.
+
+    Models wrap JSON in ```json fences, add prose before and after, and
+    truncate mid-object. This strips the fences, then brace-scans for the
+    outermost balanced `{...}` while respecting strings and escapes, so a
+    truncated tail does not make the whole response unrecoverable.
+
+    Lives here rather than in `engine.spec` because three stages parse model
+    output — spec generation, synthesis and news analysis — and one
+    implementation means one set of tests. ADR-010.
+    """
+    if not text:
+        return None
+    candidate = text.strip()
+
+    fence = re.search(
+        r"```(?:json)?\s*(.+?)\s*```", candidate, re.DOTALL | re.IGNORECASE
+    )
+    if fence:
+        candidate = fence.group(1).strip()
+
+    try:
+        parsed = json.loads(candidate)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+
+    start = candidate.find("{")
+    if start == -1:
+        return None
+    depth = 0
+    in_string = False
+    escaped = False
+    for idx in range(start, len(candidate)):
+        char = candidate[idx]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                try:
+                    parsed = json.loads(candidate[start : idx + 1])
+                except json.JSONDecodeError:
+                    return None
+                return parsed if isinstance(parsed, dict) else None
+    return None
+
+
+def parse_json_array(text: str, key: str) -> list:
+    """Pull a list out of a model response, tolerating a bare array or `{key: [...]}`."""
+    if not text:
+        return []
+    candidate = text.strip()
+    fence = re.search(
+        r"```(?:json)?\s*(.+?)\s*```", candidate, re.DOTALL | re.IGNORECASE
+    )
+    if fence:
+        candidate = fence.group(1).strip()
+    try:
+        parsed = json.loads(candidate)
+    except json.JSONDecodeError:
+        parsed = None
+    if isinstance(parsed, list):
+        return parsed
+    if isinstance(parsed, dict):
+        value = parsed.get(key)
+        if isinstance(value, list):
+            return value
+    return []
 
 
 class LLMProvider(ABC):

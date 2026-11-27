@@ -11,10 +11,11 @@
 **Цель:** движок стабильно выдаёт ≥30 фич/день, ≥5 идей/день, ≥3 спеки/неделю; индексы строятся; валидация не пропускает мусор.
 **Правила:** каждый день — ручной ревью дайджеста (10 мин); фидбек (рейтинги 1–5) в БД; пустой день — тоже отчёт.
 **Осталось:**
-- Реальный LLM-провайдер (вместо mock)
-- GITHUB_TOKEN + живой fetch
-- News-модуль
-- 14 дней стабильных прогонов
+- [x] Реальный LLM-провайдер (OpenRouter free tier, живые вызовы 2026-09-27)
+- [x] GITHUB_TOKEN + живой fetch (91 item, 2026-11-27)
+- [x] News-модуль с LLM-анализом (2026-11-27)
+- [ ] Живой прогон после сброса free-квоты 2026-11-28T00:00Z
+- [ ] 14 дней стабильных прогонов (сейчас 4 дня данных)
 **Выход из фазы:** 14 дней без падений, KPI-таблица заполнена, первая неделя публикаций в GitHub Pages.
 
 ## Фаза 2 — Публикации, боты, контент-киты [ ]
@@ -51,4 +52,4 @@
 - `tasks.md` — разбивка на задачи с статусами
 - `docs/10-decisions/ADR-{NNN}-{slug}.md` — Architecture Decision Records
 - `docs/10-decisions/_TEMPLATE.md` — ADR-шаблон
-- Реализовано: ADR-001 (SQLite+MD), ADR-002 (Spec Kit+BMAD), ADR-003 (8-agent validation), ADR-004 (multi-level index), ADR-005 (LLM provider)
+- Реализовано: ADR-001…ADR-012 (SQLite+MD, Spec Kit+BMAD, validation, multi-level index, LLM provider, fail-loud spec generation, grouping, recovery, retry, LLM synthesis, test isolation, 9 agents)
