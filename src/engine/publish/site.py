@@ -114,7 +114,7 @@ FAQ_ITEMS = [
     ),
     (
         "Can I run it without an API key?",
-        "Yes. Set models.provider to 'mock' in config.yaml and the whole pipeline runs offline. Tests do exactly that: 180 tests pass with network access blocked at the socket layer. Live synthesis and specs need an OpenRouter key, and a GitHub token is needed to reach the 30-plus-items-per-day target.",
+        "Yes. Set models.provider to 'mock' in config.yaml and the whole pipeline runs offline. Tests do exactly that: 186 tests pass with network access blocked at the socket layer. Live synthesis and specs need an OpenRouter key, and a GitHub token is needed to reach the 30-plus-items-per-day target.",
     ),
 ]
 
@@ -240,7 +240,7 @@ def _page(
   <footer class="site-footer">
     <p>{html.escape(site['tagline'])}</p>
     <p>Content: <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a> ·
-       Built by Daily Vibe Engine · <a href="{site['github_url']}">GitHub</a></p>
+       Built by DailyVibeSpec · <a href="{site['github_url']}">GitHub</a></p>
   </footer>
 </body>
 </html>
