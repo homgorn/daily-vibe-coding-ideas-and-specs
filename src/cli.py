@@ -98,6 +98,21 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def count_fetched(fetch_results: dict) -> int:
+    """New items from a fetch result that also carries errors and counters.
+
+    `fetch_all()` returns `source_errors` (dict), `stored_total` and
+    `per_source_cap` alongside per-source counts. Summing every value raises
+    `TypeError: int + dict`, which killed run #18 before phase 2.
+    """
+    reported = fetch_results.get("stored_total")
+    if reported is not None:
+        return int(reported)
+    return sum(
+        value for value in fetch_results.values() if isinstance(value, int)
+    )
+
+
 def _close_stale_runs(conn) -> int:
     """Помечает прогоны, оставшиеся в 'running' (убитый процесс), как failed."""
     cur = conn.execute(
@@ -135,9 +150,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         from engine.fetch import fetch_all
 
         fetch_results = fetch_all(cfg)
-        total_fetched = sum(fetch_results.values())
+        # fetch_all() also returns source_errors (dict) and control counters;
+        # summing every value would add a dict to an int.
+        total_fetched = count_fetched(fetch_results)
         results["fetch"] = fetch_results
         print(f"  {fetch_results} = {total_fetched} new items")
+        for source, detail in fetch_results.get("source_errors", {}).items():
+            print(f"    source error {source}: {detail[:160]}")
         # Phase 2: NEWS
         print("\n[2/8] NEWS...")
         from engine.news import run_news
