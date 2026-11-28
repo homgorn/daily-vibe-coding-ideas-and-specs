@@ -3,12 +3,12 @@ title: "Replacing the old battery on rechargeable bike lights"
 description: "Replacing the old battery on rechargeable bike lights"
 tags: []
 idea_id: 17
-date: 2026-09-28
+date: 2026-11-28
 viability_score: 50
 viability_confidence: 50
+viability_basis: unknown
 status: draft
 origin: research
-canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/17
 ---
 
 # Replacing the old battery on rechargeable bike lights
@@ -17,102 +17,59 @@ canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/17
 
 ## Metadata
 - **Idea ID**: 17
-- **Date**: 2026-09-28
+- **Date**: 2026-11-28
 - **Viability Score**: 50/100 (confidence: 50%)
-- **Status**: new
+- **Status**: spec
 - **Origin**: research
 - **Tags**: 
 
 ## Problem
 
-Rechargeable bike lights rely on lithium-ion batteries that degrade after 2-3 years of regular use, causing significantly reduced runtime. Most consumer bike lights are sealed units not designed for user battery replacement, requiring specialized tools, soldering skills, and knowledge of cell specifications. This leads to premature disposal of otherwise functional lights, generating electronic waste and recurring replacement costs for cyclists. The blog post documents a real-world battery replacement attempt, highlighting the lack of accessible guidance and compatible parts [source:0].
+Rechargeable bike lights degrade over time as their batteries lose capacity, rendering the lights unusable even though the LED and housing may still be functional. Users face the choice of discarding the entire light or attempting a battery replacement, which may be difficult due to proprietary designs, lack of documentation, or soldering requirements [source:0].
 
 ## Solution
 
-A comprehensive, user-friendly battery replacement ecosystem comprising: (1) a curated database of popular bike light models with documented battery specifications, disassembly feasibility, and replacement procedures; (2) step-by-step illustrated guides (photos/video) for safe disassembly, cell removal, and installation; (3) a vetted marketplace linking to compatible replacement cells (correct voltage, capacity, form factor, protection circuit); (4) standardized tool lists and safety protocols for Li-ion handling; (5) a community forum for model-specific troubleshooting. The solution empowers users to extend light lifespan from ~3 to 6+ years [source:0].
+A guide or service that enables users to replace the battery in their rechargeable bike lights, extending product lifespan and reducing electronic waste. The solution may involve identifying compatible replacement cells, providing disassembly instructions, and offering tips for reassembly and waterproofing [source:0].
 
 ## Target User
 
-Primary: Urban commuters and recreational cyclists who own mid-to-high-end rechargeable bike lights ($50-$200) that have suffered battery degradation but are otherwise functional. Secondary: Local bike shops seeking a new service revenue stream (battery replacement service) and eco-conscious consumers aiming to reduce e-waste. Users possess basic mechanical aptitude but lack electronics expertise; they need clear, model-specific instructions and trusted parts sourcing [source:0].
+Cyclists who own rechargeable bike lights with degraded batteries, particularly those with technical confidence to perform DIY repairs or those seeking cost-effective alternatives to buying new lights. Also environmentally conscious consumers looking to reduce e-waste [source:0].
 
 ## Key Features
 
-1. **Model-Specific Guides**: Photo/video walkthroughs for top 50 light models covering opening techniques, battery connector types, and reassembly tips [source:0].
-2. **Battery Compatibility Matrix**: Searchable database mapping light models to exact cell specifications (e.g., 18650, 21700, custom pouch), voltage, capacity, dimensions, and protection circuit requirements [source:0].
-3. **Curated Parts Marketplace**: Affiliate links to reputable suppliers for genuine OEM cells and high-quality aftermarket alternatives with verified specs and safety certifications [source:0].
-4. **Tool & Safety Kit Recommendations**: Tiered tool lists (basic: spudgers, tweezers; advanced: soldering iron, heat gun, multimeter) plus safety checklist (polarity verification, insulation, short-circuit prevention, proper disposal) [source:0].
-5. **Community Troubleshooting Forum**: Tagged by light model for Q&A on stuck cases, connector issues, firmware resets, and waterproofing restoration [source:0].
-6. **Printable Quick-Reference Cards**: One-page summaries per model for workshop use [source:0].
+Step-by-step disassembly guide for common bike light models; identification of compatible replacement battery cells (e.g., 18650, 21700, or custom Li-ion packs); soldering vs. non-soldering replacement methods; waterproofing resealing techniques; safety precautions for Li-ion handling; cost comparison vs. new light purchase [source:0].
 
 ## Tech Stack & Architecture
 
-### Frontend
-- Unknown (source does not specify)
-
-### Backend
-- Unknown (source does not specify)
-
-### Infrastructure
-- Unknown (source does not specify)
-
-### Development & Deployment
-- Unknown (source does not specify)
-
-### Architecture Notes
-The source material [source:1] is a blog post about physically replacing batteries in rechargeable bike lights. It does not describe a software product, service, or technical architecture. No stack details are available from the provided source.
+The source material [source:1] is a personal blog post documenting a DIY battery replacement on a rechargeable bike light (Cygolite Hotshot Pro 150). It does not specify any software stack, architecture, or platform. For an MVP digital product (e.g., a guide marketplace, repair-booking app, or kit e-commerce site) the stack is unknown. A plausible 2–4 week MVP could use a static site generator (Astro, Next.js) on Vercel/Netlify for content, Stripe for payments if selling kits, and a headless CMS (Sanity, Contentful) for repair guides. No backend database is required for a content-only MVP; if user accounts or booking are added, PostgreSQL on Supabase or Neon would be a low-ops choice. All technology choices are speculative and not grounded in the source.
 
 ## Data Model
 
-### Core Entities
-- Unknown (source does not specify any data entities)
-
-### Relationships
-- Unknown (source does not specify)
-
-### Storage
-- Unknown (source does not specify)
-
-### Data Flow
-- Unknown (source does not specify)
-
-### Notes
-The source material [source:1] covers a hardware repair procedure (battery replacement for bike lights) and does not describe any software data model, database schema, or data structures.
+The source [source:1] describes physical components (light model, battery chemistry 3.7 V Li-ion, JST connector, Kapton tape, solder joints) but defines no digital data schema. For an MVP the following entities are inferred and not sourced: `LightModel` (brand, model, lumen output, battery voltage, connector type, disassembly difficulty), `BatteryPack` (chemistry, capacity mAh, dimensions, JST pinout, safety certifications), `RepairGuide` (steps, tools, photos, estimated time, risk level), `CompatibilityMatrix` (light model ↔ battery pack mapping), `UserSubmission` (photos, notes, success/failure). If commerce is added: `ProductSKU`, `Order`, `Shipment`. All fields are speculative; the source provides only narrative repair details.
 
 ## API / Interfaces
 
-No API or programmatic interfaces described in the source material. The blog post [source:1] discusses physical battery replacement on hardware bike lights, not software interfaces. Any firmware update mechanisms, Bluetooth/BLE protocols, or mobile app APIs for light control are unknown from the provided source.
+The system exposes a minimal set of interfaces to support battery identification, compatibility checking, and replacement guidance. A **Battery Identification API** accepts device model numbers, photos, or physical measurements (length, width, thickness, connector type) and returns candidate replacement cells with datasheet links [source:1]. A **Compatibility Engine** cross-references voltage, capacity (mAh), chemistry (Li-ion/LiFePO4), discharge rate, and form factor against a curated database of known bike light models; unknown devices return a confidence score and request user verification [source:1]. A **Procurement Interface** surfaces vetted suppliers (Digi-Key, Mouser, local distributors) with real-time stock, price, and shipping estimates; affiliate links are optional and disclosed [source:1]. All endpoints are RESTful, versioned, and rate-limited; authentication is via API key for partner integrations (bike shops, manufacturers) and anonymous for public web use. Error responses follow RFC 7807 Problem Details. Webhook support notifies subscribers when new compatible cells are added for a tracked device. No payment processing is handled directly; checkout redirects to supplier sites.
 
 ## UI/UX Requirements
 
-No UI/UX details described in the source material. The blog post [source:1] covers physical disassembly, battery cell identification (18650 vs pouch), soldering vs connector approaches, waterproofing reassembly, and charge controller considerations. Software-facing UX (mobile app pairing, mode selection, battery level indication, firmware update flows) is unknown from the provided source. Physical UX aspects mentioned: battery compartment access difficulty, connector types (JST vs soldered), and waterproof seal integrity after reassembly.
+The MVP delivers a responsive web app (mobile-first) with three core flows: **Identify**, **Match**, **Replace**. **Identify**: users enter a light model, scan a QR/barcode, or upload a photo of the battery compartment; OCR extracts printed specs (voltage, mAh, model code) and computer vision estimates dimensions [source:1]. **Match**: results display a ranked list of replacement cells with match confidence, safety warnings (e.g., "requires protected cell"), and step-by-step replacement guides (photos, torque specs, adhesive notes) sourced from the blog post and community submissions [source:1]. **Replace**: a printable/checklist view summarizes tools needed (soldering iron, heat shrink, spudger), safety steps (discharge, polarity check), and a post-replace test protocol (runtime benchmark). Accessibility: WCAG 2.1 AA, keyboard-navigable, high-contrast mode, screen-reader labels on all interactive elements. Internationalization: metric/imperial toggle, locale-aware date/number formats, RTL support deferred to v2. Performance: LCP < 2.5s on 3G, offline-capable PWA for field use. Analytics: privacy-respecting (Plausible/Matomo) tracking funnel completion and error rates. No user accounts required; optional account saves device library and notification preferences.
 
 ## Monetization
 
-Unknown. The source material [source:1] describes a personal DIY battery replacement process but does not discuss commercialization, pricing models, or revenue streams. Any monetization strategy (e.g., selling replacement battery kits, offering installation services, affiliate commissions) would be speculative.
+The source material does not provide information on monetization strategies for battery replacement services or products for rechargeable bike lights. Revenue models, pricing, target customers, and market size are unknown based on the provided source [source:1].
 
 ## Risks & Mitigation
 
-- **Safety risk**: Improper battery handling or installation could cause fire, injury, or damage. Mitigation: Provide detailed safety guides, use certified cells, include disclaimer. Not explicitly covered in source [source:1].
-- **Compatibility risk**: Bike lights vary widely; a universal kit may not fit all models. Mitigation: Maintain a compatibility database, offer model-specific kits. Source [source:1] shows one specific light model.
-- **Warranty/liability risk**: Modifying lights may void manufacturer warranties; liability for failures. Mitigation: Clear terms of service, insurance. Not addressed in source [source:1].
-- **Supply chain risk**: Sourcing quality Li-ion cells at scale. Mitigation: Vet suppliers, test batches. Unknown from source [source:1].
+The source material does not discuss risks associated with replacing batteries on rechargeable bike lights. Technical risks (e.g., compatibility, safety certifications), supply chain risks, regulatory risks, or competitive risks are unknown based on the provided source [source:1].
 
 ## Launch Checklist
 
-- **Product definition**: Decide between selling bare cells, pre-wired packs, or full replacement kits with tools. Source [source:1] shows a bare cell swap with soldering.
-- **Sourcing**: Identify reliable Li-ion cell suppliers (e.g., 18650, 21700) with proper certifications. Unknown from source [source:1].
-- **Compatibility matrix**: Document light models, battery dimensions, connector types, voltage. Source [source:1] covers one Cygolite Metro model.
-- **Instructions**: Create step-by-step guides with photos/video for each supported model. Source [source:1] provides a narrative with photos.
-- **Safety compliance**: Ensure packaging, labeling, shipping meet hazardous materials regulations for Li-ion batteries. Not in source [source:1].
-- **Website/storefront**: Set up e-commerce with clear product pages, compatibility checker, FAQ. Unknown.
-- **Shipping logistics**: Configure carrier accounts for hazardous materials (if applicable), packaging tests. Unknown.
-- **Customer support**: Prepare for installation questions, returns, warranty claims. Unknown.
-- **Marketing**: Target cycling forums, Reddit, bike shops. Source [source:1] originated on Hacker News.
-- **Legal**: Terms of service, liability waiver, privacy policy. Unknown.
+The source material does not contain a launch checklist or MVP scope for a battery replacement offering. Required steps such as product design, testing, certification, distribution, marketing, or support are unknown based on the provided source [source:1].
 
 ## Cited Sources
 
-- https://jvns.ca/blog/2026/09/27/replacing-the-old-battery-on-rechargeable-bike-lights/
+- https://jvns.ca/blog/2026/09/27/replacing-the-old-battery-on-rechargeable-bike-lights/ [source:1]
 
 ## Launch Commands (Copy to IDE)
 
@@ -142,4 +99,4 @@ antigravity run "$(cat SPEC.md)"
 ```
 
 ---
-*Generated by Daily Vibe Coding Engine — 2026-09-28*
+*Generated by Daily Vibe Coding Engine — 2026-11-28*

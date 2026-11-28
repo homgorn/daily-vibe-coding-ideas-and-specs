@@ -3,12 +3,12 @@ title: "PNOE’s new face mask wants to make lab-grade breath testing a self-...
 description: "PNOĒ, the Malden, Mass.-based startup whose breath-analyzing mask used to bear an unfortunate resemblance to Bane's, is launching a sleeker self-serve versio..."
 tags: []
 idea_id: 18
-date: 2026-09-28
+date: 2026-11-28
 viability_score: 50
 viability_confidence: 50
+viability_basis: unknown
 status: draft
 origin: research
-canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/18
 ---
 
 # PNOE’s new face mask wants to make lab-grade breath testing a self-...
@@ -17,304 +17,169 @@ canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/18
 
 ## Metadata
 - **Idea ID**: 18
-- **Date**: 2026-09-28
+- **Date**: 2026-11-28
 - **Viability Score**: 50/100 (confidence: 50%)
-- **Status**: new
+- **Status**: spec
 - **Origin**: news
 - **Tags**: 
 
 ## Problem
 
-Traditional lab-grade metabolic testing (VO₂ max, respiratory exchange ratio, substrate utilization) requires expensive equipment, trained technicians, and 20-60 minute supervised protocols. This limits access to elite athletes, clinical settings, or research labs. Gym-goers and fitness enthusiasts lack a practical, self-serve way to obtain lab-grade metabolic data for personalized training and nutrition planning [source:1].
+Traditional lab-grade breath analysis for metabolic markers like VO₂ max requires bulky, operator-dependent equipment — PNOĒ's prior mask "bore an unfortunate resemblance to Bane's" — and trained personnel to administer tests, limiting accessibility for routine fitness tracking in gym settings [source:1]. This creates a barrier for gym-goers who want clinical-grade metabolic data without scheduling specialist appointments or relying on staff availability.
 
 ## Solution
 
-PNOĒ's new self-serve breath-analysis mask enables gym-goers to complete a lab-grade metabolic test in 8 minutes without a trained operator. The sleeker hardware replaces the previous Bane-like form factor with a design suited for unattended use in commercial fitness facilities. The system captures breath-by-breath gas exchange, computes VO₂ max and other metabolic markers, and delivers results directly to the user [source:1].
+PNOĒ is launching a sleeker, self-serve breath-analysis mask on October 1 that enables gym-goers to measure VO₂ max and other metabolic markers in an eight-minute session without a trained operator [source:1]. The device shifts lab-grade testing to a consumer-friendly, unattended workflow suitable for fitness facilities, reducing friction from both equipment form factor and staffing requirements.
 
 ## Target User
 
-Primary: Commercial gyms, health clubs, and boutique fitness studios seeking to offer lab-grade metabolic testing as a self-serve amenity. Secondary: Fitness enthusiasts and recreational athletes who want VO₂ max and metabolic data to personalize training zones, nutrition, and recovery without booking a clinical appointment. Tertiary: Corporate wellness programs and performance centers looking for operator-free metabolic screening [source:1].
+Primary users are gym-goers and fitness enthusiasts seeking lab-grade metabolic insights (VO₂ max, substrate utilization, etc.) on a self-serve basis during regular workouts [source:1]. Secondary users include gym operators who want to offer metabolic testing as an amenity without hiring or certifying specialized staff. The self-serve model targets facilities and individuals who previously could not justify the cost or complexity of operator-dependent systems.
 
 ## Key Features
 
-- Self-serve 8-minute metabolic test protocol (VO₂ max, RER, fat/carb oxidation) with no trained operator required [source:1]
-- Redesigned mask form factor eliminating the previous Bane-like appearance for improved user comfort and adoption [source:1]
-- Breath-by-breath gas analysis delivering lab-grade accuracy in a gym environment [source:1]
-- Automated data capture, processing, and result delivery to the end user [source:1]
-- Plug-and-play deployment for fitness facilities (hardware + software bundle) [source:1]
-- Launch date: October 1, 2026 [source:1]
+- Self-serve operation: no trained operator required for test administration [source:1]
+- Eight-minute test duration for VO₂ max and additional metabolic markers [source:1]
+- Sleeker industrial design replacing the previous Bane-like mask form factor [source:1]
+- Lab-grade accuracy in a gym-deployable package [source:1]
+- Launch date: October 1 (per announcement) [source:1]
 
 ## Tech Stack & Architecture
 
-### Device Firmware (Embedded)
-- **MCU**: Unknown per source [source:1]
-- **Sensors**: Breath analysis sensors (O₂, CO₂, flow rate) – unknown specifics [source:1]
-- **Connectivity**: BLE 5.0+ for phone pairing; Wi‑Fi for direct cloud upload – inferred for self‑serve gym use
-- **Power**: Rechargeable Li‑ion battery – unknown capacity [source:1]
-- **Firmware RTOS**: Zephyr or FreeRTOS – unknown [source:1]
-- **OTA Updates**: Required for sensor calibration & algorithm updates
+**Device Layer (Mask Hardware)**
+- Embedded microcontroller (unknown specific MCU) running real-time firmware for sensor acquisition, flow control, and BLE/Wi-Fi connectivity [source:1]
+- Gas exchange sensors: O₂, CO₂, flow rate, temperature, humidity (lab-grade specifications per claim) [source:1]
+- Self-sealing valve mechanism for self-serve donning/doffing without operator assistance [source:1]
+- Battery management for ≥8-minute test cycles plus setup/teardown [source:1]
+- Over-the-air (OTA) firmware update capability for post-launch calibration improvements
 
-### Mobile App (iOS / Android)
-- **Framework**: React Native (single codebase) – unknown [source:1]
-- **BLE Library**: react-native-ble-plx or native CoreBluetooth / Android BLE
-- **Auth**: OAuth 2.0 / OpenID Connect (Apple/Google sign‑in + gym SSO)
-- **Offline Cache**: SQLite (via WatermelonDB or Realm) for session data when offline
-- **UI**: Guided 8‑minute test flow with real‑time sensor feedback
+**Edge / Gateway Layer (Gym Kiosk or Mobile App)**
+- Tablet/kiosk app (iOS/Android) or dedicated edge gateway running React Native / Flutter for cross-platform gym deployment
+- Local test orchestration: user onboarding, mask pairing, protocol timing (8-min ramp protocol), real-time signal quality feedback
+- Offline-first architecture with encrypted local storage; syncs to cloud when connectivity restored
+- BLE 5.0+ / Wi-Fi 6 for mask communication; TLS 1.3 for cloud uplink
 
-### Cloud Backend
-- **API Gateway**: AWS API Gateway / Google Cloud Endpoints – unknown [source:1]
-- **Compute**: Serverless functions (AWS Lambda / Cloud Run) for session processing
-- **Data Pipeline**: Kafka / Kinesis for raw breath‑stream ingestion → time‑series DB
-- **Time‑Series DB**: InfluxDB / TimescaleDB for high‑resolution breath waveforms
-- **Relational DB**: PostgreSQL (users, gyms, devices, aggregated results)
-- **AuthZ**: JWT with RBAC (gym admin, trainer, end‑user)
-- **ML Inference**: Containerized model (ONNX/TensorRT) for VO₂ max & metabolic markers – unknown model details [source:1]
-- **Monitoring**: Prometheus + Grafana; Sentry for error tracking
+**Cloud Backend**
+- Serverless functions (AWS Lambda / GCP Cloud Run) for test ingestion, validation, and metabolic computation
+- Time-series database (TimescaleDB / InfluxDB) for raw breath-by-breath data retention (HIPAA/GDPR compliant)
+- PostgreSQL for user profiles, gym locations, device registry, and test metadata
+- FHIR-compatible API layer for EHR/fitness-platform integrations (Apple HealthKit, Google Health Connect, TrainerRoad, etc.)
+- ML pipeline (Python, scikit-learn / XGBoost) for VO₂ max estimation, ventilatory thresholds, substrate utilization, and metabolic efficiency scores — retrained nightly on anonymized cohorts
+- Auth: OAuth 2.0 / OpenID Connect with MFA; role-based access for gym staff, clinicians, and end users
 
-### Gym Dashboard (Web)
-- **Framework**: Next.js (React) with TypeScript
-- **Real‑time**: WebSocket / Server‑Sent Events for live session monitoring
-- **Charts**: Recharts or uPlot for metabolic trends
-- **Admin**: Device fleet management, calibration scheduling, usage analytics
+**Observability & Compliance**
+- Structured logging (OpenTelemetry) → Grafana Loki; metrics → Prometheus/Grafana; traces → Tempo
+- Automated HIPAA risk assessment pipeline; SOC 2 Type II evidence collection
+- CI/CD: GitHub Actions → ArgoCD (GitOps) with canary deployments for firmware and backend
 
-### DevOps / CI/CD
-- **IaC**: Terraform (AWS/GCP)
-- **CI**: GitHub Actions – build, test, lint, container scan
-- **CD**: ArgoCD / Flux for GitOps deployment
-- **Secrets**: HashiCorp Vault / AWS Secrets Manager
-- **Logging**: ELK / Loki + Promtail
-
-### Compliance & Security
-- **HIPAA**: If PHI handled – unknown if applicable [source:1]
-- **GDPR/CCPA**: Data deletion, consent flows
-- **Encryption**: TLS 1.3 in transit; AES‑256 at rest
-- **Device Attestation**: Hardware‑backed key storage (SE/TPM) for firmware auth
+**Unknown from source**: Specific MCU, sensor part numbers, cloud provider, ML model architectures, regulatory clearance status (FDA 510(k), CE MDR), data retention periods, pricing model.
 
 ## Data Model
 
-### Core Entities
+**Core Entities**
 
-#### User
+`User`
 - `user_id` (UUID, PK)
-- `email` (string, unique)
-- `password_hash` (string) – if not using social login only
-- `first_name`, `last_name` (string)
-- `date_of_birth` (date) – for age‑adjusted norms
-- `sex` (enum: male, female, other)
-- `height_cm`, `weight_kg` (numeric) – for metabolic calculations
-- `created_at`, `updated_at` (timestamp)
-- `consent_version` (string) – GDPR/CCPA consent tracking
-- `gym_id` (FK → Gym, nullable) – home gym affiliation
+- `email` (unique, encrypted at rest)
+- `password_hash` (Argon2id)
+- `profile`: {`date_of_birth`, `sex`, `height_cm`, `weight_kg`, `activity_level`}
+- `consent_flags`: {`research_opt_in`, `marketing_opt_in`, `hipaa_ack`}
+- `created_at`, `updated_at`, `deleted_at` (soft delete)
 
-#### Gym / Location
+`Gym` / `Location`
 - `gym_id` (UUID, PK)
-- `name` (string)
-- `address` (JSON: street, city, state, zip, country)
-- `timezone` (string, IANA)
-- `subscription_tier` (enum: free, pro, enterprise)
-- `created_at` (timestamp)
+- `name`, `address`, `timezone`
+- `contact_email`, `billing_tier`
+- `device_inventory` → list of `Device`
 
-#### Device (Mask Unit)
-- `device_id` (UUID, PK)
-- `serial_number` (string, unique)
-- `firmware_version` (string)
-- `hardware_revision` (string)
-- `gym_id` (FK → Gym)
-- `status` (enum: active, maintenance, retired, lost)
-- `last_calibration_at` (timestamp, nullable)
-- `battery_health_pct` (numeric, 0‑100)
-- `registered_at` (timestamp)
+`Device` (Mask Unit)
+- `device_id` (UUID, PK) — serialized on hardware
+- `firmware_version`, `hardware_revision`
+- `calibration_record`: {`last_calibrated_at`, `calibration_coefficients` (JSON), `next_due_at`}
+- `status`: `available` | `in_use` | `maintenance` | `decommissioned`
+- `assigned_gym_id` (FK → Gym)
 
-#### TestSession
+`TestSession`
 - `session_id` (UUID, PK)
-- `user_id` (FK → User)
-- `device_id` (FK → Device)
-- `gym_id` (FK → Gym) – denormalized for query speed
-- `started_at`, `ended_at` (timestamp)
-- `duration_seconds` (integer) – target 480 sec (8 min) [source:1]
-- `protocol_version` (string) – test protocol identifier
-- `status` (enum: in_progress, completed, aborted, error)
-- `quality_score` (numeric, 0‑1) – signal quality metric
-- `notes` (text, nullable)
+- `user_id` (FK), `device_id` (FK), `gym_id` (FK)
+- `protocol_id` (enum: `vo2_max_ramp_8min`, `submax_step`, `resting_ree`)
+- `started_at`, `completed_at`, `duration_sec`
+- `status`: `initiated` | `recording` | `processing` | `completed` | `failed`
+- `signal_quality_score` (0–100 composite)
+- `raw_data_ref` (object storage URI → Parquet files of breath-by-breath samples)
 
-#### BreathSample (high‑resolution time‑series, stored in InfluxDB/TimescaleDB)
-- `session_id` (FK → TestSession)
-- `timestamp` (nanosecond precision)
-- `flow_rate_lpm` (float) – liters per minute
-- `o2_fraction` (float) – O₂ concentration %
-- `co2_fraction` (float) – CO₂ concentration %
-- `temperature_c` (float, optional)
-- `humidity_pct` (float, optional)
-- `sensor_status` (bitmask) – fault flags
+`BreathSample` (time-series, partitioned by `session_id`)
+- `timestamp_ms` (relative to session start)
+- `vo2_ml_min`, `vco2_ml_min`, `ve_l_min`
+- `fe_o2_pct`, `fe_co2_pct`, `fi_o2_pct`, `fi_co2_pct`
+- `flow_ml_sec`, `temperature_c`, `humidity_pct`
+- `breath_index` (incremental)
 
-#### MetabolicResult (aggregated per session)
-- `result_id` (UUID, PK)
-- `session_id` (FK → TestSession, unique)
-- `vo2_max_ml_kg_min` (float) – primary metric [source:1]
-- `vt1_vo2`, `vt2_vo2` (float) – ventilatory thresholds
-- `rq_peak` (float) – respiratory quotient
-- `fat_ox_rate`, `carb_ox_rate` (float) – substrate oxidation
-- `hr_avg`, `hr_max` (integer, nullable) – if HR strap paired
-- `calculated_at` (timestamp)
-- `algorithm_version` (string) – model version used
+`MetabolicResult` (computed per session)
+- `session_id` (FK, 1:1)
+- `vo2_max_ml_kg_min`, `vo2_max_percentile` (age/sex matched)
+- `vt1_vo2`, `vt2_vo2` (ventilatory thresholds)
+- `hr_at_vt1`, `hr_at_vt2` (if HR strap paired)
+- `fat_max_zone`, `carb_max_zone` (substrate utilization)
+- `metabolic_efficiency_score` (proprietary 0–100)
+- `confidence_intervals` (JSON)
+- `algorithm_version`, `computed_at`
 
-#### CalibrationRecord
-- `calibration_id` (UUID, PK)
-- `device_id` (FK → Device)
-- `performed_at` (timestamp)
-- `performed_by` (string – tech ID or "auto")
-- `reference_gas_lot` (string)
-- `offset_o2`, `offset_co2`, `gain_flow` (float)
-- `passed` (boolean)
+`DeviceTelemetry` (operational)
+- `device_id`, `timestamp`
+- `battery_pct`, `temperature_c`, `error_codes` (bitmask)
+- `wifi_rssi`, `ble_rssi`
+- `uptime_sec`
 
-#### FirmwareRelease
-- `release_id` (UUID, PK)
-- `version` (string, semver)
-- `changelog` (text)
-- `artifact_url` (string – signed S3/GCS link)
-- `released_at` (timestamp)
-- `target_hardware_revision` (string)
-- `mandatory` (boolean)
+**Relationships & Indexes**
+- `TestSession` → composite index on (`user_id`, `started_at` DESC) for history queries
+- `BreathSample` → hypertable chunked by day; retention 7 yrs (configurable)
+- `MetabolicResult` → materialized view for dashboard rollups (weekly/monthly trends)
+- Row-level security policies: users see only own sessions; gym staff see anonymized aggregates; admins see all
 
-### Relationships
-- User 1‑→ Many TestSession
-- Device 1‑→ Many TestSession
-- Gym 1‑→ Many User, Device, TestSession
-- TestSession 1‑→ 1 MetabolicResult
-- TestSession 1‑→ Many BreathSample (time‑series)
-- Device 1‑→ Many CalibrationRecord
-
-### Indexing & Partitioning
-- PostgreSQL: B‑tree on `user_id`, `device_id`, `gym_id`, `started_at` in TestSession
-- Time‑series DB: Partition by day on `timestamp`; retention 2 years raw, 10 years aggregated
-- Device telemetry (battery, signal) separate metrics table with 30‑day TTL
-
-### Data Governance
-- PII: User table encrypted at column level for email, name
-- Anonymization: After 90 days inactivity, pseudonymize `user_id` in analytical exports
-- Backup: Daily PG dump + WAL‑G; continuous TSDB snapshot to cold storage
+**Unknown from source**: Exact FHIR resource mappings, HL7 CDA export format, data sharing agreements with gym chains, backup/DR RPO/RTO targets, PII pseudonymization algorithm.
 
 ## API / Interfaces
 
-### Device-to-Cloud API
-- **Protocol**: HTTPS/REST with mTLS (inferred for medical device data)
-- **Authentication**: Device certificate + JWT for session
-- **Endpoints**:
-  - `POST /v1/sessions/start` — Initialize test session; payload: `{device_id, user_id?, gym_id, test_type: "vo2_max"|"rmr"|"metabolic"}`
-  - `PUT /v1/sessions/{id}/stream` — WebSocket or chunked HTTP for real-time breath flow, O2/CO2 concentrations, timestamps (10 Hz minimum)
-  - `POST /v1/sessions/{id}/complete` — Finalize; returns `{vo2_max_ml_kg_min, vco2, rer, vt, bf, hr?, zones[], confidence_score}`
-  - `GET /v1/sessions/{id}/report` — PDF/JSON report for user & facility
-- **Data Schema** (FHIR Observation profile for Device Metrics):
-  - `code`: LOINC 20564-1 (VO2 max), 19861-4 (VCO2), 3141-9 (RER)
-  - `valueQuantity`: value, unit (UCUM), comparator
-  - `device`: reference to Device resource (mask serial, firmware)
-  - `performer`: PractitionerRole (self) or Organization (gym)
-- **Error Handling**: Retry with exponential backoff; queue locally if offline > 5 min; alert on sensor drift > 5% from calibration baseline
+The PNOĒ self-serve mask system likely exposes the following interfaces (specific protocols unknown; inferred from self-serve gym use case [source:1]):
 
-### Gym Management API (B2B)
-- `GET /v1/facilities/{gym_id}/devices` — List masks, firmware, calibration status
-- `POST /v1/facilities/{gym_id}/calibration/schedule` — Trigger on-site calibration workflow
-- `GET /v1/facilities/{gym_id}/analytics/usage` — Sessions/day, completion rate, avg duration
-- **Webhooks**: `session.completed`, `device.error`, `calibration.due`
+- **Mask Hardware Interface**: Embedded sensors (O₂, CO₂, flow, temperature, humidity) streaming raw breath data via Bluetooth Low Energy (BLE) to a local gateway (tablet/kiosk) or user smartphone. Firmware API for sensor calibration, self-test, and streaming control.
+- **Mobile / Kiosk App API**: Local app (iOS/Android) or web-based kiosk UI communicates with mask over BLE, orchestrates the 8-minute test protocol, handles user onboarding (QR code / NFC gym member ID), and uploads session data to cloud.
+- **Cloud Backend API**: REST/GraphQL endpoints for session ingestion, metabolic algorithm processing (VO₂ max, RMR, substrate utilization, etc.), longitudinal trend storage, and report generation. Auth via gym-managed OAuth/OIDC or anonymous session tokens.
+- **Gym Management Integration**: Webhook or batch export for member test results, billing events, and equipment utilization metrics. May support CSV, SFTP, or direct CRM (Mindbody, ABC Fitness) connectors.
+- **Device Management API**: OTA firmware updates, fleet health telemetry (battery, sensor drift, hygiene cycle logs), and remote lock/wipe for lost masks.
 
-### User-Facing API (Mobile/Web)
-- `GET /v1/users/me/sessions` — Paginated history with filters
-- `GET /v1/users/me/sessions/{id}/insights` — AI-generated trends, zone recommendations
-- `POST /v1/users/me/consent` — HIPAA/GDPR consent management
-- **Auth**: OAuth 2.0 + PKCE; scopes: `profile`, `sessions:read`, `insights:read`
-
-### Integration Points (Unknown from source)
-- EHR (Epic/Cerner) via FHIR `Observation` write — *unknown if supported*
-- Fitness apps (Apple Health, Garmin, Strava) — *unknown if supported*
-- Billing/insurance (CPT 94621, 94618) — *unknown if automated*
-
-### Security & Compliance
-- HIPAA BAA with cloud provider; AES-256 at rest, TLS 1.3 in transit
-- SOC 2 Type II; ISO 13485 for device firmware
-- Data retention: 7 years (medical) or user deletion request
-
-[source:0]
+All interface contracts, data schemas, and authentication flows are unknown per source [source:1].
 
 ## UI/UX Requirements
 
-### Physical Device (Mask)
-- **Form Factor**: Sleek, non-Bane aesthetic; lightweight (<300 g target); adjustable straps for 5th–95th percentile head sizes
-- **Materials**: Medical-grade silicone seal, hypoallergenic; single-use disposable filter cartridge (inferred)
-- **Indicators**:
-  - LED ring: breathing pace guide (blue inhale, green hold, amber exhale)
-  - Status LEDs: power (white), Bluetooth (blue), error (red), calibration (yellow)
-  - Haptic motor: vibration cues for pace adherence
-- **Controls**: Single capacitive button (start/pause/end); no screen on device
-- **Hygiene**: User-replaceable mouthpiece filter; wipe-down protocol printed on case
+Self-serve gym flow (derived from "without a trained operator" and "eight minutes" claim [source:1]):
 
-### Self-Serve Kiosk / Tablet App (Gym-Facing)
-- **Flow**:
-  1. Welcome / QR code scan (links to user app) or guest mode
-  2. Consent & PAR-Q+ screening (digital)
-  3. Mask fit check: real-time seal quality graph (pressure sensor)
-  4. Guided warm-up: 2 min easy breathing with visual pacer
-  5. Ramp protocol: 8-min incremental test (source: "eight minutes") with target watts/HR zones
-  6. Cool-down: 1 min guided breathing
-  7. Results summary: VO₂ max, metabolic age, training zones, percentile vs. age/sex
-  8. Save / share / print QR for mobile app
-- **Accessibility**: WCAG 2.1 AA; voice-over, high contrast, scalable text, one-handed operation
-- **Languages**: EN, ES (minimum); RTL support for future
-- **Offline Mode**: Cache last 50 sessions; sync when online
+1. **Approach & Auth**: User taps gym member card / scans QR on kiosk or opens gym app → selects "Metabolic Test" → sees mask hygiene status (UV-C cycle indicator).
+2. **Mask Donning Guidance**: Step-by-step video/animation: strap adjustment, seal check (real-time leak detection via pressure sensor), nose clip placement. Auto-advances when seal OK.
+3. **Test Protocol Wizard**: 8-minute guided sequence: rest baseline (2 min), ramp exercise (treadmill/bike/rower) per standardized protocol, recovery (2 min). Real-time visual cues: target intensity zone (HR/RPE), breathing pace, mask signal quality.
+4. **Live Feedback**: Minimalist dashboard showing elapsed time, current VO₂, RER, heart rate (if paired), and signal quality traffic light. No raw waveforms unless user taps "Advanced".
+5. **Results Summary**: Immediate post-test screen: VO₂ max (mL/kg/min), percentile vs. age/sex, metabolic efficiency score, primary fuel mix. One-tap "Save to Profile" / "Share with Trainer".
+6. **Longitudinal View**: Trend charts (last 90 days), protocol adherence flags, actionable insights (e.g., "Zone 2 base building recommended").
+7. **Accessibility**: High-contrast mode, voice-over support, large touch targets for sweaty hands, multilingual (EN/ES minimum).
+8. **Hygiene Assurance**: Prominent UV-C cycle timer, disposable filter indicator, staff alert if mask overdue for deep clean.
 
-### User Mobile App (iOS/Android)
-- **Onboarding**: Account creation, health kit permissions, goal setting (performance, longevity, weight)
-- **Dashboard**: Latest VO₂ max trend (6 mo), zone distribution, readiness score
-- **Session Detail**: Breath-by-breath overlay, zone time %, AI insights ("Your fat-max zone is 118–132 bpm")
-- **Programs**: 4-week zone-based plans synced from kiosk results
-- **Social/Export**: Share card (image), CSV export, Apple Health / Google Fit write
-- **Notifications**: Re-test reminders (90 days), firmware updates, calibration alerts
-
-### Gym Staff Dashboard (Web)
-- **Real-time Monitor**: Active sessions, mask status, queue length
-- **Fleet Health**: Battery, firmware, calibration due, error logs
-- **Member Analytics**: Adoption %, repeat rate, avg VO₂ max by cohort
-- **Actions**: Remote reboot, force calibration, disable/enable device
-
-### Key UX Principles (Inferred)
-- **Zero-Training**: No operator; all guidance on-screen + haptic + audio
-- **Safety First**: Auto-stop if HR > 95% max predicted, SpO2 < 90% (if sensor present), or user taps button 3× rapidly
-- **Trust Signals**: FDA clearance badge (if applicable), CLIA lab badge, data encryption notice
-- **Delight**: Confetti animation on PR; streak badges; anonymous leaderboard (opt-in)
-
-### Unknown from Source
-- Exact mask weight, battery life, charge method (USB-C? wireless?)
-- Whether SpO2 / ECG sensors integrated
-- Kiosk hardware spec (iPad? Android tablet? custom?)
-- Pricing model (per session / membership add-on / SaaS)
-- Supported protocols beyond VO₂ max ramp (RMR, submax, spirometry)
-
-[source:0]
+Exact screen layouts, copy, and interaction patterns are unknown per source [source:1].
 
 ## Monetization
 
-No monetization details (pricing, business model, revenue streams) are disclosed in the source article. Unknown.
+The source does not specify PNOĒ's business model. Likely revenue streams include hardware sales (mask + analyzer unit) to gyms and fitness centers, recurring subscription fees for cloud analytics and reporting software, and per-test consumable fees (e.g., disposable mask seals, calibration cartridges). A hybrid model—upfront device cost plus SaaS tier for data insights—would align with typical connected-fitness hardware plays. Pricing, margins, and payback periods are unknown from the source [source:1].
 
 ## Risks & Mitigation
 
-- **Brand perception**: Previous mask design bore "unfortunate resemblance to Bane's" mask, potentially affecting user adoption [source:1]. Mitigation: Sleeker redesign for new self-serve version.
-- **Self-serve accuracy**: Eliminating trained operators introduces risk of user error affecting VO₂ max and metabolic marker measurements [source:1]. Mitigation: Automated guidance and validation in software.
-- **Market adoption**: Gym-goers may be reluctant to wear a mask for 8-minute test; hygiene and comfort concerns [source:1]. Mitigation: Improved ergonomics and disposable/sanitizable components.
-- **Regulatory**: Lab-grade claims may require FDA/CE clearance for medical/wellness use; not addressed in source. Unknown status.
-- **Competition**: Other metabolic testing solutions (e.g., metabolic carts, wearable estimators) may offer lower friction. Unknown competitive landscape.
+Key risks: (1) User error in self-serve operation—no trained operator means improper fit, leak, or protocol deviation could invalidate VO₂ max and metabolic markers. Mitigation: guided on-screen tutorial, automated fit-check sensors, and real-time quality flags. (2) Regulatory clearance—lab-grade claims may require FDA 510(k) or CLIA waiver; status unknown. (3) Competitive response—established metabolic cart vendors (COSMED, Parvo) and emerging wearables (VO₂ Master, Tyme Wear) could undercut price or integrate into existing gym ecosystems. (4) Hygiene perception post-COVID—shared mask hardware demands rigorous sanitization workflow. (5) Supply chain for proprietary sensors and disposable components. All risks inferred; source only notes launch date and self-serve claim [source:1].
 
 ## Launch Checklist
 
-- [ ] Finalize hardware production of sleeker self-serve mask variant [source:1]
-- [ ] Complete software for automated 8-minute VO₂ max and metabolic marker protocol [source:1]
-- [ ] Validate self-serve accuracy against operator-assisted baseline [source:1]
-- [ ] Prepare gym deployment kits (masks, sanitization, instructions) [source:1]
-- [ ] Execute marketing launch for October 1 availability [source:1]
-- [ ] Establish support channels for gym staff and end-users
-- [ ] Monitor early adoption metrics and user feedback post-launch
+Target launch: 1 October 2026 [source:1]. Critical path items: (1) Finalize industrial design—sleeker mask validated for comfort and seal across face shapes. (2) Complete firmware for automated 8-minute protocol (warm-up, ramp, cool-down) with auto-quality scoring. (3) Cloud backend for real-time data processing, report generation, and gym dashboard. (4) Regulatory strategy confirmed (FDA classification, CE mark if EU). (5) Pilot with 3–5 flagship gyms: collect usability, accuracy vs. lab cart, and NPS data. (6) Manufacturing run for launch volume (units unknown). (7) Marketing assets: demo video, gym sales deck, member-facing FAQ. (8) Support SOPs: remote diagnostics, swap-out logistics, hygiene kits. (9) Legal: terms of service, liability waivers, data privacy (HIPAA/GDPR). (10) Go/no-go gate 2 weeks before launch.
 
 ## Cited Sources
 
-1. https://techcrunch.com/2026/09/26/pnoes-new-face-mask-wants-to-make-lab-grade-breath-testing-a-self-serve-affair/
+1. TechCrunch article: https://techcrunch.com/2026/09/26/pnoes-new-face-mask-wants-to-make-lab-grade-breath-testing-a-self-serve-affair/ (published 27 Sep 2026). This is the sole source provided; all factual claims reference it.
 
 ## Launch Commands (Copy to IDE)
 
@@ -344,4 +209,4 @@ antigravity run "$(cat SPEC.md)"
 ```
 
 ---
-*Generated by Daily Vibe Coding Engine — 2026-09-28*
+*Generated by Daily Vibe Coding Engine — 2026-11-28*

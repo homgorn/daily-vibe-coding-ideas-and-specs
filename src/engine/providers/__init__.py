@@ -189,11 +189,18 @@ class OpenRouterProvider(LLMProvider):
                 if exc.code in (400, 401, 402, 403, 404, 422):
                     raise last_error from exc
             except urllib.error.URLError as exc:
-                # Network-level failure (DNS, no route, refused). Every model
-                # fails identically, so retrying the fallback chain only
-                # multiplies the wait and reports N different model errors for
-                # one local connectivity problem.
-                raise RuntimeError(f"network unreachable for {model}: {exc.reason}") from exc
+                # Network-level failure (DNS, no route, refused). Do not cycle
+                # through every model — they all fail the same way — but a
+                # transient DNS miss under a burst of calls is worth a short
+                # backoff on the same model. Measured 2026-11-28: 12 of 16
+                # specs failed with getaddrinfo failed during a long run while
+                # a single call seconds later succeeded.
+                if attempt >= min(2, attempts - 1):
+                    raise RuntimeError(
+                        f"network unreachable for {model}: {exc.reason}"
+                    ) from exc
+                time.sleep(2 ** attempt)
+                last_error = exc
             except Exception as exc:  # noqa: BLE001
                 last_error = exc
             if attempt < attempts - 1:

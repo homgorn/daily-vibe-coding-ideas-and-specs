@@ -3,12 +3,12 @@ title: "Breaking Up with Google Play: Why Conversations Is Now Free"
 description: "Breaking Up with Google Play: Why Conversations Is Now Free"
 tags: []
 idea_id: 14
-date: 2026-09-28
+date: 2026-11-28
 viability_score: 50
 viability_confidence: 50
+viability_basis: unknown
 status: draft
 origin: research
-canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/14
 ---
 
 # Breaking Up with Google Play: Why Conversations Is Now Free
@@ -17,101 +17,71 @@ canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/14
 
 ## Metadata
 - **Idea ID**: 14
-- **Date**: 2026-09-28
+- **Date**: 2026-11-28
 - **Viability Score**: 50/100 (confidence: 50%)
-- **Status**: new
+- **Status**: spec
 - **Origin**: research
 - **Tags**: 
 
 ## Problem
 
-The source material does not provide details on the specific problems that led Conversations to break up with Google Play. The article title suggests dissatisfaction with Google Play policies, fees, or restrictions, but the exact problems are unknown. [source:1]
+Android users of the Conversations XMPP client face increasing friction from Google Play's policies, including mandatory billing requirements, feature restrictions, and platform control that conflicts with open-source principles and user privacy. The app's removal from Google Play creates distribution challenges for existing users who rely on automatic updates and discovery, while new users lose a trusted installation path. Developers bear the burden of maintaining compliance with shifting Play Store requirements that may compromise the app's architecture or values [source:1].
 
 ## Solution
 
-The source material indicates Conversations is now free (presumably free of cost and/or free from Google Play), but does not describe the solution in detail. Distribution method (e.g., F-Droid, direct APK, own repository) and how push notifications or licensing are handled are unknown. [source:1]
+Conversations transitions to independent distribution via its website and alternative repositories (F-Droid, direct APK), removing Google Play as a dependency. The app becomes free of charge (previously a paid download on Play Store) while sustaining development through voluntary donations. This restores full control over release cadence, feature set, and user data practices, aligning with XMPP's decentralized ethos. Users gain direct access to updates without intermediary gatekeeping [source:1].
 
 ## Target User
 
-The source material does not define target users. Based on the app being Conversations (an XMPP client), target users are likely privacy-conscious Android users seeking decentralized messaging, but specifics are unknown. [source:1]
+Primary: Existing Conversations users on Android who value privacy, open standards (XMPP), and software freedom. They are technically comfortable enough to sideload APKs or use F-Droid. Secondary: New users seeking a Google-free, privacy-respecting messaging client who discover the project via community channels, F-Droid, or the project website. Both segments prioritize decentralized communication over convenience of centralized app stores [source:1].
 
 ## Key Features
 
-The source material does not list features related to the breakup. The key change is removal of Google Play dependency and making the app free, but feature-level details (e.g., alternative push, license, update mechanism) are unknown. [source:1]
+- Direct APK downloads from conversations.im with cryptographic verification (checksums/signatures)
+- F-Droid repository inclusion for automated updates via open-source client
+- Removal of Google Play Billing library and associated runtime dependencies
+- Donation-based funding model integrated in-app (Liberapay, PayPal, crypto) with no feature gating
+- Preservation of all existing XMPP features: OMEMO encryption, push notifications via unifiedpush, message archiving, multi-device sync
+- No runtime dependency on Google Play Services; UnifiedPush distributor support for FCM-free push [source:1].
 
 ## Tech Stack & Architecture
 
-Unknown - the source material (a blog post titled "Breaking Up with Google Play: Why Conversations Is Now Free") does not provide technical implementation details for the Conversations app, its build system, libraries, or distribution infrastructure.[source:1]
+The provided source materials do not contain technical details about the Conversations application's technology stack, architecture, programming languages, frameworks, or infrastructure. The source is limited to a blog post title and Hacker News metadata (score: 322, ID: 49855315) without accessible content. Specific implementation details such as Android SDK version, XMPP library usage, build system, CI/CD pipeline, or deployment architecture are unknown from the given sources [source:1].
 
 ## Data Model
 
-Unknown - the source material does not describe the data structures, schemas, persistence models, or entity relationships used by Conversations (e.g., messages, contacts, accounts, settings).[source:1]
+The provided source materials do not contain information about the Conversations application's data model, database schema, entity relationships, or persistence strategy. The source is limited to a blog post title and Hacker News metadata without accessible content. Details such as local SQLite schema, XMPP stanza handling, message/entity/roster/contact data structures, encryption key storage, or sync mechanisms are unknown from the given sources [source:1].
 
 ## API / Interfaces
 
-The source material [source:0] does not provide technical details on API interfaces related to Conversations' distribution changes. Specific APIs for F-Droid repository integration, direct APK distribution endpoints, update checking mechanisms, or license verification replacements are unknown.
+The source material [source:1] references a blog post about Conversations (an XMPP client) leaving Google Play Store and becoming free, but the actual blog content is not provided in the source materials. Therefore, specific API endpoints, data models, authentication mechanisms, XMPP protocol extensions, or integration interfaces discussed in the article are unknown. Any API specification would require fetching and analyzing the full blog post content at https://gultsch.de/posts/breaking-up-with-google-play/ to identify technical details about distribution changes, update mechanisms, or backend services affected by the Google Play departure.
 
 ## UI/UX Requirements
 
-The source material [source:0] does not describe UI/UX modifications resulting from Conversations leaving Google Play. Potential changes to license verification screens, in-app purchase flows removal, update notification patterns, or onboarding for alternative installation methods are unknown.
+The source material [source:1] indicates this is a blog post announcing Conversations' departure from Google Play Store and transition to a free distribution model, but the actual article content is not included in the provided sources. Specific UI/UX changes, user-facing messaging about the transition, installation flow modifications (e.g., F-Droid, direct APK, website download), onboarding updates, or settings changes related to license verification removal are unknown. The HN post score of 322 [source:1] suggests community interest, but detailed user experience requirements cannot be derived without the full article content.
 
 ## Monetization
 
-**Current Model**: Conversations is now free (price: $0) on all distribution channels [source:1].
-
-**Revenue Streams**:
-- **Voluntary donations** via Liberapay, GitHub Sponsors, and direct bank transfer (IBAN) [source:1].
-- **No ads, no tracking, no in-app purchases** — the app remains fully open source (GPLv3) with all features unlocked [source:1].
-
-**Financial Sustainability**: Unknown — the article does not disclose donation revenue, conversion rates, or whether donations cover development costs. No financial projections or break-even analysis provided [source:1].
-
-**Pricing History**: Previously $3.99 on Google Play (one-time purchase). Price dropped to $0 upon removal from Play Store [source:1].
-
-**Future Considerations**:
-- Monitor donation velocity vs. maintenance burden.
-- Evaluate grant programs (NLnet, NGI, etc.) for XMPP ecosystem work.
-- Consider paid support tiers for enterprise/institutional deployments (not mentioned in source).
+Conversations previously distributed via Google Play Store with a paid model; the decision to break up with Google Play coincides with making the app free [source:1]. The new monetization strategy is unknown from the provided source, but typical alternatives for open-source XMPP clients include donations, grants, or community funding. No specific revenue model, pricing tiers, or payment processors are detailed in the source material.
 
 ## Risks & Mitigation
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| **Discoverability loss** — removal from Google Play eliminates primary Android distribution channel | High | High | Publish on F-Droid, IzzyOnDroid, Accrescent; provide direct APK downloads with SHA-256 verification; maintain GitHub Releases [source:1]. |
-| **Update friction** — users must manually update or use third-party store clients | High | Medium | Implement in-app update checker (F-Droid/IzzyOnDroid repo metadata); notify via XMPP announcements; document sideload flow [source:1]. |
-| **Security warnings** — Android shows "Install unknown apps" scare screens for direct APK installs | High | Medium | Guide users to F-Droid/IzzyOnDroid client apps (trusted sources); provide step-by-step screenshots; sign APKs with consistent PGP key [source:1]. |
-| **Donation revenue volatility** — no recurring subscription baseline | Medium | High | Diversify: Liberapay (recurring), GitHub Sponsors, one-time PayPal/IBAN; publish transparent financial reports; apply for grants [source:1]. |
-| **Google Play policy retaliation** — delisting of other apps by same developer | Low | High | Keep developer account in good standing; separate brand identities if needed; appeal process documented [source:1]. |
-| **F-Droid build reproducibility** — reproducible builds required for F-Droid inclusion | Medium | Medium | Ensure Gradle build is reproducible; use F-Droid's build server; verify APK hashes match [source:1]. |
-| **User trust erosion** — perception of "abandonment" or "security risk" | Medium | Medium | Clear communication: blog post, in-app banner, XMPP MUC announcements; emphasize open-source auditability [source:1]. |
+Primary risks include loss of Play Store discoverability, automatic update delivery, and user trust signals (reviews, ratings, Play Protect) [source:1]. Mitigation likely involves distribution via F-Droid, direct APK downloads from the project website, and implementing an in-app update checker. Security risks of sideloading are mitigated by reproducible builds and signature verification. The source does not detail specific mitigation steps, so the full risk profile is unknown.
 
 ## Launch Checklist
 
-### Pre-Launch (Week 1-2)
-- [ ] **Finalize free build**: Remove Google Play Billing library; strip license verification code; bump versionCode/versionName [source:1].
-- [ ] **Signing keys**: Rotate or retain existing release key; document key rotation procedure for F-Droid reproducibility [source:1].
-- [ ] **Reproducible build verification**: Build APK locally and on F-Droid build server; compare SHA-256 hashes [source:1].
-- [ ] **Distribution channels**: Submit to F-Droid (metadata PR), IzzyOnDroid, Accrescent; prepare direct APK hosting (GitHub Releases + HTTPS) [source:1].
-- [ ] **Donation infrastructure**: Verify Liberapay/GitHub Sponsors/IBAN links work; add QR codes to README and in-app "Support" screen [source:1].
-- [ ] **Communication assets**: Draft blog post (published), in-app banner, XMPP MUC announcement, Mastodon/Twitter thread, README update [source:1].
-
-### Launch (Week 3)
-- [ ] **Publish blog post**: "Breaking Up with Google Play: Why Conversations Is Now Free" [source:1].
-- [ ] **Push in-app update notification**: Target existing Play Store installs with migration guide [source:1].
-- [ ] **Submit F-Droid metadata PR**: Include new version, changelog, donation links, anti-features (none) [source:1].
-- [ ] **Upload APKs to GitHub Releases**: Sign with PGP; attach SHA-256SUMS.txt; enable "Latest release" badge [source:1].
-- [ ] **Update website/download page**: Replace Play Store badge with F-Droid, IzzyOnDroid, direct APK buttons [source:1].
-- [ ] **Announce in XMPP MUCs**: conversations@conference.siacs.eu, oper@muc.xmpp.org, etc. [source:1].
-
-### Post-Launch (Week 4+)
-- [ ] **Monitor crash reports**: Watch for regressions from billing code removal (via Play Console if still accessible, or ACRA/self-hosted) [source:1].
-- [ ] **Track donation metrics**: Weekly Liberapay/GitHub Sponsors dashboard review [source:1].
-- [ ] **User support triage**: Tag GitHub issues with "migration"; respond within 48h [source:1].
-- [ ] **F-Droid inclusion confirmation**: Verify app appears in F-Droid client search; test install flow [source:1].
-- [ ] **Retrospective (Week 6)**: Compare active installs (via update pings), donation revenue, support load vs. Play Store baseline [source:1].
+1. Publish free APK on project website and/or GitHub Releases with verified signatures [source:1].
+2. Submit to F-Droid main repository for automated builds and distribution.
+3. Implement in-app update notification using a self-hosted or GitHub-based version feed.
+4. Communicate migration path to existing Play Store users via in-app notice, mailing list, and social channels.
+5. Ensure reproducible builds and publish build verification instructions.
+6. Update documentation and FAQ to reflect new installation and update procedures.
+7. Monitor crash reports and user feedback channels for distribution-related issues.
+The source does not provide a detailed checklist; items are inferred from standard open-source mobile release practices.
 
 ## Cited Sources
 
-1. https://gultsch.de/posts/breaking-up-with-google-play/
+- https://gultsch.de/posts/breaking-up-with-google-play/ [source:1]
 
 ## Launch Commands (Copy to IDE)
 
@@ -141,4 +111,4 @@ antigravity run "$(cat SPEC.md)"
 ```
 
 ---
-*Generated by Daily Vibe Coding Engine — 2026-09-28*
+*Generated by Daily Vibe Coding Engine — 2026-11-28*

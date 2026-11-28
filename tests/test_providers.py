@@ -168,6 +168,54 @@ def test_shipped_config_points_at_real_provider():
     assert provider in ("mock", "openrouter", "opencode", "openai"), provider
 
 
+def test_url_error_retries_same_model_with_backoff():
+    """A transient DNS miss must not kill all four spec groups at once.
+
+    Run #19 and two regeneration passes failed 12-16 specs with
+    `getaddrinfo failed` while a single call moments later succeeded.
+    """
+    import urllib.error
+    import urllib.request
+
+    from engine.providers import OpenRouterProvider
+
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=None):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise urllib.error.URLError("[Errno 11001] getaddrinfo failed")
+
+        class Ctx:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return (
+                    b'{"choices":[{"message":{"content":"{\\"ok\\": true}"}}],'
+                    b'"model":"m"}'
+                )
+
+        return Ctx()
+
+    original = urllib.request.urlopen
+    urllib.request.urlopen = fake_urlopen
+    original_sleep = __import__("time").sleep
+    __import__("time").sleep = lambda _: None
+    try:
+        provider = OpenRouterProvider("key")
+        response = provider.complete("hi", "m", max_tokens=100, retries=3)
+    finally:
+        urllib.request.urlopen = original
+        __import__("time").sleep = original_sleep
+
+    assert response.content
+    assert calls["n"] == 3, f"retried the same model, got {calls['n']} calls"
+
+
 def test_config_errors_are_not_retried():
     """A bad model ID or key never succeeds on a retry, so it must fail fast.
 
@@ -299,12 +347,13 @@ def _sqlite(path):
     return conn
 
 
-def test_network_failure_is_not_retried_per_model():
-    """A DNS/socket failure hits every model identically — stop the chain at once.
+def test_network_failure_retries_one_model_not_the_whole_chain():
+    """A DNS miss is retried on the same model with backoff, never across models.
 
-    During a network outage this otherwise cost 3 attempts x 3 models x 3 spec
-    groups of pure waiting, then reported three different-looking model errors
-    for what is a single local connectivity problem.
+    Original behaviour gave up after one attempt and failed all four spec
+    groups of a long run on a transient `getaddrinfo failed`. Measured
+    2026-11-28. Retrying the *same* model twice with backoff fixes that without
+    returning to 3 attempts x 3 models x 4 groups of pure waiting.
     """
     import urllib.error
     import urllib.request
@@ -319,11 +368,14 @@ def test_network_failure_is_not_retried_per_model():
 
     original = urllib.request.urlopen
     urllib.request.urlopen = fake_urlopen
+    original_sleep = __import__("time").sleep
+    __import__("time").sleep = lambda _: None
     try:
         provider = OpenRouterProvider("key")
         with pytest.raises(RuntimeError, match="getaddrinfo"):
             provider.complete("hi", "any/model:free", max_tokens=100, retries=4)
     finally:
         urllib.request.urlopen = original
+        __import__("time").sleep = original_sleep
 
-    assert calls["n"] == 1, f"network error should be attempted once, got {calls['n']}"
+    assert calls["n"] == 3, f"network error retried on one model, got {calls['n']}"

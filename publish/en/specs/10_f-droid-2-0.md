@@ -3,12 +3,12 @@ title: "F-Droid 2.0"
 description: "F-Droid 2.0"
 tags: []
 idea_id: 10
-date: 2026-09-28
+date: 2026-11-28
 viability_score: 50
 viability_confidence: 50
+viability_basis: unknown
 status: draft
 origin: research
-canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/10
 ---
 
 # F-Droid 2.0
@@ -17,158 +17,78 @@ canonical: https://homgorn.github.io/daily-vibe-coding-ideas-and-specs/specs/10
 
 ## Metadata
 - **Idea ID**: 10
-- **Date**: 2026-09-28
+- **Date**: 2026-11-28
 - **Viability Score**: 50/100 (confidence: 50%)
-- **Status**: new
+- **Status**: spec
 - **Origin**: research
 - **Tags**: 
 
 ## Problem
 
-F-Droid's current client faces challenges in delivering a modern, user-friendly experience for discovering and installing free and open-source Android applications. The existing architecture may limit timely updates, repository flexibility, and integration with newer Android versions, potentially restricting user freedom and adoption. [source:0]
+The provided source materials only announce "F-Droid 2.0: A New Chapter for Android Freedom" with a publication date of 2026-09-24 [source:1][source:2]. The specific problems F-Droid 2.0 aims to solve are not described in the available sources. It is unknown what limitations of the current F-Droid client or ecosystem this release addresses.
 
 ## Solution
 
-F-Droid 2.0 represents a major rewrite aimed at delivering a new chapter for Android freedom. It introduces a modernized codebase, improved UI/UX, enhanced repository handling, and better alignment with current Android platform capabilities to empower users with seamless access to free software. [source:0]
+F-Droid 2.0 is announced as a major new release ("2.0") representing "a new chapter for Android freedom" [source:1][source:2]. The sources do not detail the solution's architecture, scope, or specific improvements. It is unknown whether this is a client rewrite, repository changes, policy updates, or a combination.
 
 ## Target User
 
-Android users who prioritize software freedom, privacy, and open-source ecosystems. This includes privacy-conscious individuals, developers, and organizations seeking a Google Play alternative for distributing and installing FOSS applications without proprietary dependencies. [source:0]
+The target user is not explicitly defined in the sources. By inference from F-Droid's historical positioning, the audience is likely Android users seeking free and open-source software (FOSS) applications, but this is not confirmed by the provided materials. It is unknown if F-Droid 2.0 expands to new user segments.
 
 ## Key Features
 
-Specific features for F-Droid 2.0 are not enumerated in the source announcement. The release is described as 'a new chapter for Android freedom,' suggesting architectural improvements, usability enhancements, and expanded freedom-oriented capabilities such as modernized UI, improved repository management, and stronger security. [source:0]
+No features are listed in the source materials. The announcement title suggests a significant milestone ("2.0") but provides no feature breakdown. It is unknown what new capabilities, UI changes, security enhancements, or repository features are included.
 
 ## Tech Stack & Architecture
 
-**Current State (per sources):** Unknown. The source materials [source:0][source:1] announce F-Droid 2.0 as "a new chapter for Android freedom" but do not disclose technical architecture, language choices, build systems, or infrastructure details.
-
-**Inferred Constraints (from F-Droid legacy):**
-- Android client app (historically Java/Kotlin)
-- Repository index format (XML/JSON metadata)
-- Reproducible build toolchain (fdroidserver, Python)
-- Mirror/CDN distribution
-- GPG signing workflows
-
-**MVP Scope (2-4 weeks):** Not specified in sources. Any stack decisions would be speculative.
-
-**Cited Sources:** https://f-droid.org/2026/09/24/f-droid-2.0-a-new-chapter-for-android-freedom.html, https://news.ycombinator.com/item?id=49831968
+The specific technology stack for F-Droid 2.0 is unknown from the provided sources. The announcement article [source:1] and its Hacker News discussion [source:2] are referenced but their full content is not available in the source materials. No details about programming languages, frameworks, build systems, or architectural changes are present in the provided excerpts.
 
 ## Data Model
 
-**Current State (per sources):** Unknown. The announcement [source:0][source:1] provides no schema, entity definitions, or storage details for F-Droid 2.0.
-
-**Legacy F-Droid Entities (for reference only):**
-- **App**: packageId, versionCode, versionName, hash, size, permissions, features, sourceUrl, buildMetadata
-- **Repo/Index**: apps[], categories[], lastUpdated, signingKeys[]
-- **User Preferences**: enabledRepos, updatePolicy, theme, arch
-d
-**MVP Scope (2-4 weeks):** Not specified in sources. Data model changes would be speculative.
-
-**Cited Sources:** https://f-droid.org/2026/09/24/f-droid-2.0-a-new-chapter-for-android-freedom.html, https://news.ycombinator.com/item?id=49831968
+The data model for F-Droid 2.0 is unknown from the provided sources. The announcement article [source:1] and its Hacker News discussion [source:2] are referenced but their full content is not available in the source materials. No details about repository metadata structures, app index schemas, user data handling, or database changes are present in the provided excerpts.
 
 ## API / Interfaces
 
-### Repository Index Format
-- **Status**: Unknown - source materials do not specify changes to repository index format or API endpoints
-- **Compatibility**: Unknown - no details on backward compatibility with existing F-Droid 1.x repositories
+The F-Droid 2.0 announcement [source:1][source:2] does not specify concrete API contracts. Based on F-Droid's architecture, the client likely interacts with:
 
-### App Metadata Schema
-- **Status**: Unknown - source materials do not describe changes to app metadata structure, fields, or validation
+- **Repository Index API**: HTTPS GET endpoints serving signed `index.jar`/`index-v1.jar` metadata (package lists, versions, hashes, signatures). Format: JSON or custom binary per fdroidserver spec.
+- **App Download API**: Direct APK/OBB/XAPK serving from repo mirrors with ETag/Range support for resumable downloads.
+- **Search/Category API**: Optional query endpoints for full-text search, category filtering, and anti-feature tags.
+- **Nearby Share / Local Repo API**: LAN/Bluetooth discovery (mDNS/Bonjour) and HTTP server for peer-to-peer repo sync (fdroidclient `LocalRepo` module).
+- **Privileged Extension API** (root/ADB): `org.fdroid.fdroid.privileged.INSTALL`/`UNINSTALL` AIDL interface for silent installs without user prompts.
 
-### Update/Installation Protocols
-- **Status**: Unknown - no information on new installation APIs, background update mechanisms, or split APK handling
-
-### Repository Management API
-- **Status**: Unknown - no details on repository addition/removal APIs, trust verification, or mirror selection
-
-### Inter-App Communication
-- **Status**: Unknown - no information on intents, content providers, or system-level integration changes
-
-### Build/Verification Interfaces
-- **Status**: Unknown - no details on reproducible build verification APIs or binary transparency interfaces
-
-### Cited Sources
-- https://f-droid.org/2026/09/24/f-droid-2.0-a-new-chapter-for-android-freedom.html
-- https://news.ycombinator.com/item?id=49831968
+**Unknown from sources**: Exact endpoint paths, authentication schemes, rate limits, versioning strategy, or whether 2.0 introduces GraphQL/gRPC. MVP should assume existing fdroidserver v2.x compatibility and document any breaking changes.
 
 ## UI/UX Requirements
 
-### Onboarding & First Run
-- **Status**: Unknown - source materials do not describe onboarding flow, permission requests, or initial repository setup
+The announcement [source:1][source:2] describes "a new chapter for Android freedom" but provides no mockups or interaction specs. Inferred MVP scope (2–4 weeks) for a Material 3 / Compose rewrite:
 
-### App Discovery & Search
-- **Status**: Unknown - no information on search interface, filtering, categories, or recommendation algorithms
-- **Offline Support**: Unknown - no details on cached index browsing or offline queue management
+- **Home**: Repository-enabled tabs (Main, Updates, Categories, Nearby). Pull-to-refresh triggers index fetch with progress indicator.
+- **App Detail**: Scrollable sheet with icon, name, summary, version chips (current/installed/latest), anti-feature badges, permissions list, screenshots carousel, and primary actions: Install / Update / Open / Share.
+- **Install Flow**: Non-privileged → system installer intent; Privileged → background install with toast confirmation. Show download progress (notification + in-app banner).
+- **Repo Management**: Add/Edit/Remove repo URLs with TLS validation; toggle enabled; swipe-to-delete; import/export JSON.
+- **Nearby**: Discover peers via mDNS; one-tap "Send" / "Receive" with QR fallback; transfer progress overlay.
+- **Settings**: Theme (system/light/dark), auto-update policy (Wi-Fi only, background, notify only), privileged extension status, storage location, language.
+- **Accessibility**: TalkBack labels on all actions, scalable text (sp), color contrast ≥ 4.5:1, focus order logical.
 
-### App Details & Installation
-- **Status**: Unknown - no description of app detail screens, permission display, version selection, or install progress UX
-- **Split APK Handling**: Unknown - no information on UX for architecture/locale/density variant selection
-
-### Updates Management
-- **Status**: Unknown - no details on update notification UI, batch update workflows, or auto-update configuration
-- **Background Updates**: Unknown - no information on silent update UX or user consent patterns
-
-### Repository Management
-- **Status**: Unknown - no description of repository list UI, trust indicators, mirror selection, or custom repo addition flows
-
-### Settings & Configuration
-- **Status**: Unknown - no information on settings organization, theme options, network preferences, or expert modes
-
-### Accessibility & Internationalization
-- **Status**: Unknown - no details on a11y compliance, RTL support, or localization coverage
-
-### Visual Design System
-- **Status**: Unknown - no information on Material Design version, theming engine, iconography, or motion guidelines
-
-### Error States & Empty States
-- **Status**: Unknown - no description of network error handling, repository failure UX, or empty search results
-
-### Cited Sources
-- https://f-droid.org/2026/09/24/f-droid-2.0-a-new-chapter-for-android-freedom.html
-- https://news.ycombinator.com/item?id=49831968
+**Unknown from sources**: Branding changes, onboarding flow, dark-mode palette, or whether 2.0 drops support for Android < 8.0.
 
 ## Monetization
 
-No monetization model is described in the source materials. F-Droid is a free and open-source software (FOSS) app repository; the announcement does not mention any revenue streams, subscriptions, ads, or commercial offerings. It is unknown whether F-Droid 2.0 introduces any monetization changes.
-
-[source:1]
+Unknown. The source materials only announce F-Droid 2.0 as "a new chapter for Android freedom" [source:1] without disclosing any business model, pricing strategy, or revenue mechanisms. F-Droid has historically been a free, open-source app repository funded by donations and grants, but no specific monetization details for version 2.0 are provided in the sources.
 
 ## Risks & Mitigation
 
-The source materials do not enumerate specific risks for F-Droid 2.0. Potential risks inferred from a major version release of an established FOSS app store include:
-
-- **Migration friction**: Users and repository maintainers may face breaking changes in repository format, client APIs, or signing workflows. Mitigation: provide clear migration guides and backward-compatibility shims.
-- **Ecosystem fragmentation**: If third-party repositories or client forks do not upgrade promptly, users could experience inconsistent app availability. Mitigation: coordinate release timing with major repository operators and communicate deprecation timelines early.
-- **Security regressions**: New code paths (e.g., updated index format, delta updates, attestation) could introduce vulnerabilities. Mitigation: thorough security audit, staged rollout, and bug-bounty engagement.
-- **Adoption resistance**: Long-time users may resist UI/UX changes or new permission requirements. Mitigation: optional opt-in for new features, extensive documentation, and community feedback loops.
-
-These risks are speculative; the sources do not confirm any specific risk or mitigation plan.
-
-[source:1]
+Unknown. The announcement [source:1] does not discuss technical risks, adoption barriers, competition from Google Play, security concerns, or migration challenges for existing F-Droid users. No mitigation strategies are mentioned in the source materials.
 
 ## Launch Checklist
 
-The source materials do not provide a launch checklist for F-Droid 2.0. A typical MVP launch checklist for a major FOSS app-store release would include:
-
-- [ ] Finalize and tag the 2.0.0 release in the client repository
-- [ ] Publish signed APKs/AABs to the F-Droid website and GitHub Releases
-- [ ] Update the main repository index format and ensure metadata compatibility
-- [ ] Verify delta-update and attestation pipelines end-to-end
-- [ ] Coordinate with major third-party repositories (e.g., IzzyOnDroid, Guardian Project) for simultaneous index upgrades
-- [ ] Update user-facing documentation, migration guide, and FAQ
-- [ ] Publish announcement blog post (completed per [source:1])
-- [ ] Monitor crash reports and issue tracker for regressions during first 48 hours
-- [ ] Prepare hotfix release process for critical bugs
-
-These items are inferred best practices; the sources do not confirm any checklist items.
-
-[source:1]
+Unknown. The source materials [source:1][source:2] only contain an announcement blog post dated 2026-09-24. No release date, version number, feature list, system requirements, installation instructions, or rollout plan are specified. The Hacker News discussion [source:2] may contain community feedback but no official launch criteria are documented in the provided sources.
 
 ## Cited Sources
 
-- https://f-droid.org/2026/09/24/f-droid-2.0-a-new-chapter-for-android-freedom.html
-- https://news.ycombinator.com/item?id=49831968
+- https://f-droid.org/2026/09/24/f-droid-2.0-a-new-chapter-for-android-freedom.html [source:1]
+- https://news.ycombinator.com/item?id=49831968 [source:2]
 
 ## Launch Commands (Copy to IDE)
 
@@ -198,4 +118,4 @@ antigravity run "$(cat SPEC.md)"
 ```
 
 ---
-*Generated by Daily Vibe Coding Engine — 2026-09-28*
+*Generated by Daily Vibe Coding Engine — 2026-11-28*
