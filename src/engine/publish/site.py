@@ -110,7 +110,7 @@ FAQ_ITEMS = [
     ),
     (
         "Which models does it use?",
-        "The provider layer routes three stages to free-tier OpenRouter models with automatic fallbacks, per-stage token caps and a time budget. In November 2026 the configured models were liquid/lfm-3-1.7b for cheap work, google/gemma-4-31b for clustering and nvidia/nemotron-3-ultra-550b-a55b for synthesis and specs.",
+        "The provider layer routes three stages to free-tier OpenRouter models with automatic fallbacks, per-stage token caps and a time budget. As of 28 November 2026 the working models are baidu/ernie-5.5-flash for news analysis and clustering, and nvidia/nemotron-3-ultra-550b-a55b for synthesis and specs. Eight other free models returned 404, 429 or empty content in a direct probe, so the fallback chain is part of the design rather than a safeguard.",
     ),
     (
         "Can I run it without an API key?",

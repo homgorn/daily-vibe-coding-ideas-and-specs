@@ -13,7 +13,7 @@
 | Idea scoring | market / competition / time_to_mvp / risk + overall score, with `basis`, `rationale`, `scored_at` | `src/engine/synthesize/__init__.py` |
 | Spec sections | 12, produced in 4 grouped LLM calls | `SPEC_GROUPS`, ADR-007 |
 | Validation agents | 9; every one must pass before an artifact is published | `src/engine/validate/__init__.py` |
-| Tests | 180 passing, network blocked at the socket layer | `python -m pytest tests/ -q` |
+| Tests | 183 passing, network blocked at the socket layer | `python -m pytest tests/ -q` |
 | Licenses | Code AGPL-3.0 · Content CC BY-NC-ND 4.0 | `LICENSE`, constitution.md §2 |
 
 ## What it does

@@ -13,7 +13,7 @@
 | Оценка идеи | market / competition / time_to_mvp / risk + итог, поля `basis`, `rationale`, `scored_at` | `src/engine/synthesize/__init__.py` |
 | Секций спеки | 12, Генерируются в 4 сгруппированных вызовах | `SPEC_GROUPS`, ADR-007 |
 | Агентов валидации | 9, каждый должен пройти до публикации | `src/engine/validate/__init__.py` |
-| Тесты | 180 проходят, сеть заблокирована на уровне socket | `python -m pytest tests/ -q` |
+| Тесты | 183 проходят, сеть заблокирована на уровне socket | `python -m pytest tests/ -q` |
 | Лицензии | Код AGPL-3.0 · Контент CC BY-NC-ND 4.0 | `LICENSE`, constitution.md §2 |
 
 ## Что делает

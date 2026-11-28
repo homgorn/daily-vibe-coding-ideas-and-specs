@@ -58,7 +58,7 @@ Next (Phase 1 exit criteria):
 - Idea lifecycle: `new → watching → spec → shipped → dead`; status lives in the artifact frontmatter and DB.
 - Every idea needs frontmatter: `tags`, `related`, `origin: research|user|news|ingest`, `viability_score`.
 - Fingerprint for dedupe: `sha256(source|lower(title)|lower(url).rstrip('/'))` — see `src/engine/fetch/__init__.py:31`.
-- Run tests before committing: `python -m pytest tests/ -q` (180 tests).
+- Run tests before committing: `python -m pytest tests/ -q` (183 tests).
 
 ## Commands
 
@@ -73,7 +73,7 @@ python src/cli.py dashboard      # regenerate dashboard/data.json
 python src/cli.py build-site     # build static HTML site (site/, GitHub Pages)
 python src/cli.py crawl <url>    # crawl reference site (robots + sitemap)
 python src/cli.py service index  # index knowledge/services/ to DB
-python -m pytest tests/ -q       # run all tests (79)
+python -m pytest tests/ -q       # run all tests (183)
 ```
 
 ## Where things live

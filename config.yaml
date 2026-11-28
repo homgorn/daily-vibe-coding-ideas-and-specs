@@ -25,25 +25,24 @@ models:
   # и liquid/lfm-2.5-2.6b:free возвращают 404. Проверять перед прогоном:
   #   python tools/check_models.py && python tools/probe_free_models.py
   # Уверенность в наличии 10/10 (API), в качестве 7/10 (не бенчмаркились).
-  cheap: "liquid/lfm-3-1.7b:free"                      # быстрая классификация
-  medium: "google/gemma-4-31b-it:free"                 # кластеризация, summary
-  expensive: "nvidia/nemotron-3-ultra-550b-a55b:free"   # синтез, глубокие спеки
+  # Живые free-модели OpenRouter (проверено прямым вызовом 2026-11-28):
+  # baidu/ernie-5.5-flash-preview:free, nvidia/nemotron-3-ultra-550b-a55b:free,
+  # nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free отвечают валидным JSON.
+  # Остальные 8 моделей из списка /api/v1/models либо 404, либо 429 upstream,
+  # либо возвращают пустое содержимое. Free-пул нестабилен — фолбэки обязательны.
+  cheap: "baidu/ernie-5.5-flash-preview:free"
+  medium: "baidu/ernie-5.5-flash-preview:free"
+  expensive: "nvidia/nemotron-3-ultra-550b-a55b:free"
   fallbacks:
     cheap:
-      - "recursive/flint-v1.0:free"
-      - "google/gemma-4-26b-a4b-it:free"
+      - "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+      - "nvidia/nemotron-3-ultra-550b-a55b:free"
     medium:
       - "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
-      - "nvidia/nemotron-3.5-lightning:free"
+      - "nvidia/nemotron-3-ultra-550b-a55b:free"
     expensive:
-      - "inclusionai/ling-3.2-flash:free"
-      - "particle-ai/particle-1:free"
-  max_tokens: 2000
-  # Потолок, а не цель: модель останавливается сама. Замеренная причина обрезки
-  # 2026-09-27 — JSON-экранирование съедает токены, и группа из 4 секций
-  # обрывалась на 5500-7100 символах при max_tokens=2000 (finish_reason=length,
-  # ends_with_brace=False). 3200 перекрывает эту длину; на free-пуле лимит
-  # ничего не стоит, пока он выше того, что модель пишет сама.
+      - "baidu/ernie-5.5-flash-preview:free"
+      - "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
   max_tokens_by_stage:
     cheap: 700
     medium: 1200
