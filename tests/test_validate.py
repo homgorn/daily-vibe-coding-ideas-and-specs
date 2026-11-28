@@ -291,3 +291,15 @@ def test_tbd_is_a_data_error():
     result = check_data_agent("The price is TBD.", fm)
     assert not result.passed
     assert any("placeholder" in e for e in result.errors)
+
+def test_legal_does_not_block_negated_investment_phrase():
+    """'Revenue projections are unknown' is evidence of restraint, not a pitch."""
+    content = "Specific pricing is unknown. Revenue projections are not supported by the sources."
+    assert check_legal(content, {}).passed
+
+
+def test_legal_still_blocks_a_real_investment_claim():
+    content = "This investment opportunity offers expected returns of 20% per year."
+    result = check_legal(content, {})
+    assert not result.passed
+    assert any("disclaimer" in e for e in result.errors)

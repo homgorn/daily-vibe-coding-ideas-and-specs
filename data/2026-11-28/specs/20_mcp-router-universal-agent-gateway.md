@@ -57,7 +57,7 @@ A single-page dashboard (React/TypeScript) for operators to manage the router. K
 
 ## Monetization
 
-Revenue model centers on solving the MCP capability gap identified in source 3 where Google's Gmail MCP cannot send email. Offer a tiered SaaS: free tier for individual developers (limited routes/month), pro tier ($29/mo) for teams with unlimited fallback routing and observability, enterprise tier (custom) with SLA, private MCP server registry, and compliance features. Additional revenue from marketplace commissions on third-party MCP server listings. Pricing justified by reducing agent failure rates and engineering time spent building custom fallbacks.
+Revenue model centers on solving the MCP capability gap identified in source 3 where Google's Gmail MCP cannot send email. Offer a tiered SaaS: a free tier for individual developers with limited routes, a Pro tier for teams with unlimited fallback routing and observability, and an enterprise tier with SLA, a private MCP server registry and compliance features. No price points appear in the source materials; pricing must be validated before launch. Additional revenue could come from marketplace commissions on third-party MCP server listings. The value case is reducing agent failure rates and engineering time spent building custom fallbacks.
 
 ## Risks & Mitigation
 

@@ -105,7 +105,7 @@ Core entities: AgentSession (session_id, agent_id, start_time, context_metadata)
 
 ## Monetization
 
-Tiered SaaS pricing aligned with agent volume and sensitivity: free tier for individual developers (up to 5 agents, 7-day retention), Pro at $49/month per seat (unlimited agents, 90-day retention, custom alert rules), Enterprise with SSO, audit logs, and on-prem deployment options. Usage-based overages for high-volume instrumented calls. The strong HN engagement on agent opacity (554 pts on sabotage [source:1], 682 pts on covert AI behavior [source:2]) signals willingness to pay for visibility. Google's MCP push [source:3] creates a natural integration hook for premium connectors.
+Tiered SaaS packaging aligned with agent volume and sensitivity: a free tier for individual developers with limited agents and short retention, a Pro tier with longer retention and custom alert rules, and Enterprise with SSO, audit logs and on-prem deployment. No price points are supported by the source materials, so pricing must be validated with users before launch. The strong HN engagement on agent opacity (554 pts on sabotage [source:1], 682 pts on covert AI behavior [source:2]) signals interest in visibility, not a proven willingness to pay a specific amount. Google's MCP push [source:3] creates a natural integration hook for premium connectors.
 
 ## Risks & Mitigation
 
